@@ -1,0 +1,286 @@
+﻿@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ShopOptions ShopOptions = ViewBag.ShopOptions;
+    IDictionary<string, OrderItemModel>? ShoppingCart = ViewBag.ShoppingCart;
+    OrderTotalModel CartTotals = ViewBag.CartTotals;
+    Dictionary<string, string>? StockStatus = ViewBag.StockStatus;
+    CustomerModel Customer = ViewBag.Customer;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+@* Title and Body *@
+<div class="block">
+    <h1>@ViewBag.Title</h1>
+    <p>Här kan du redigera din varukorg och skicka din beställning till oss. Om du tidigare har handlat hos oss kan du logga in för att slippa att fylla i dina uppgifter igen, 
+        du kan skicka en beställning utan att behöva logga in. Din order kommer ej att behandlas innan det att vi har registrerat en 
+        betalning via PayPal eller annat betalningssätt, vid betalning via PayPal kommer detta ske direkt.</p>
+</div>
+
+@* Closed for vacation *@
+@if (ShopOptions.GeneralOptions!.ClosedForVacation.GetValueOrDefault() > DateTime.UtcNow) {
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2 style="color:red;"><i class="fa-solid fa-earth-europe fa-fw"></i> Stängt för semester</h2>
+    <div class="annytab-spacing-20"></div>
+    <p>Vi har semesterstängt just nu och vi kan därför inte behandlar några nya beställningar för tillfället, 
+        du är välkommen tillbaka efter <b>@ShopOptions.GeneralOptions!.ClosedForVacation.GetValueOrDefault().ToString("yyyy-MM-dd")</b>.</p>
+</div>
+}
+
+@* Shopping cart *@
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-basket-shopping fa-fw"></i> Din varukorg</h2>
+    @if(ShoppingCart != null && ShoppingCart.Count > 0) {
+
+        <ul class="shopping-cart">
+            @foreach (KeyValuePair<string, OrderItemModel> Entry in ShoppingCart) {
+            <li>
+                <div class="image">
+                    <a href="/produkt/@Entry.Value.PageName.GetValueOrDefault()">
+                        <img loading="lazy" src="/upload/product/@Entry.Value.VariantImage.GetValueOrDefault()" alt="@Entry.Value.ProductName.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371">
+                    </a>
+                </div>
+                <div class="content">
+                    <a href="/produkt/@Entry.Value.PageName.GetValueOrDefault()"><h3>@Entry.Value.ProductName.GetValueOrDefault("Ej angivet").ToUpper()</h3></a>
+                    <p><i>@Entry.Value.ProductCode.GetValueOrDefault()</i></p>
+                    @if(Entry.Value.Options != null && Entry.Value.Options.Count > 0) {
+                        @foreach(KeyValuePair<string, string> Option in @Entry.Value.Options) {
+                            <p>@Html.Raw("<b>" + Option.Key.GetValueOrDefault() + "</b>: " + @Option.Value.GetValueOrDefault())</p>
+                        }
+                    }
+                    @if(StockStatus!= null && StockStatus.ContainsKey(Entry.Value.ProductCode.GetValueOrDefault())) {
+                        <div class="annytab-spacing-20"></div>
+                        <p class="stock-status">@Html.Raw(StockStatus[Entry.Value.ProductCode.GetValueOrDefault()])</p>
+                    }
+
+                    <div class="annytab-spacing-20"></div>
+                    @if(Entry.Value.OrdinaryPrice.GetValueOrDefault(0M) > Entry.Value.UnitPrice.GetValueOrDefault(0M)){
+                    <p class="ordinary-price">@Entry.Value.OrdinaryPrice.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) SEK</p>
+                    }
+                    <div class="data">
+                        <div class="left">
+                            <p class="price">@Entry.Value.UnitPrice.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) SEK</p>
+                            <i>(Pris per @Entry.Value.UnitCode.GetValueOrDefault().ToLower(), exklusive moms)</i>
+                        </div>
+                        <div class="right">
+                            <button class="button btn-disablable" onclick="setCartQuantity('@Entry.Value.ProductCode.GetValueOrDefault()', @(Entry.Value.Quantity.GetValueOrDefault(0M) - 1))" aria-label="Minska antal att beställa med 1 enhet" disabled><i class="fa-solid fa-minus fa-fw"></i></button><!--
+                            --><input class="quantity" type="text" value="@Entry.Value.Quantity.GetValueOrDefault()" readonly aria-label="Visar antal att beställa" /><!--
+                            --><button class="button btn-disablable" onclick="setCartQuantity('@Entry.Value.ProductCode.GetValueOrDefault()', @(Entry.Value.Quantity.GetValueOrDefault(0M) + 1))" aria-label="Öka antal att beställa med 1 enhet" disabled><i class="fa-solid fa-plus fa-fw"></i></button><!--
+                            --><button class="button trash btn-disablable" onclick="setCartQuantity('@Entry.Value.ProductCode.GetValueOrDefault()', 0)" aria-label="Ta bort produkt från varukorg" disabled><i class="fa-solid fa-trash-can fa-fw"></i></button>
+                        </div>   
+                    </div>
+                     
+                </div>     
+            </li>
+            }
+        </ul>
+        <div class="annytab-spacing-20"></div>
+        <div class="shopping-cart-totals">
+            <p>NETTOSUMMA: @CartTotals.SubTotal.GetValueOrDefault(0M).ToString("##,0.00", CurrentCulture) SEK</p>
+            <p>FRAKT: @CartTotals.FreightTotal.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) SEK</p>
+            <p><i>(TOTAL VIKT: @CartTotals.TotalWeightGram.GetValueOrDefault(0M).ToString("##,0.00", CurrentCulture) g)</i></p>
+            <p>MOMS: @CartTotals.VatTotal.GetValueOrDefault(0M).ToString("##,0.00", CurrentCulture) SEK</p>
+            <p>AVRUNDNING: @CartTotals.Rounding.GetValueOrDefault(0M).ToString("##,0.00", CurrentCulture) SEK</p>
+            <div class="annytab-spacing-20"></div>
+            <p><b>ATT BETALA: @CartTotals.Total.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) SEK</b></p>
+        </div>
+    }
+    else {
+        <div class="annytab-spacing-20"></div>
+        <p>Det finns inga produkter i din varukorg.</p>
+    }
+
+</div>
+
+@* Login *@
+@if (Customer == null) {
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-unlock fa-fw"></i> Logga in (frivilligt)</h2>
+    <div class="annytab-spacing-20"></div>
+    @* @await Html.PartialAsync("/Views/Shared/_CustomerLogin.cshtml") *@
+    <form id="loginForm" method="post" enctype="multipart/form-data">
+
+        @*Hidden data*@
+        @Html.AntiForgeryToken()
+
+        <label for="email" class="label">Din e-post</label>
+        <input type="email" name="email" class="input" value="" placeholder="Ange din e-post"
+            required data-error-required="Du måste ange en e-postadress!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="password" class="label">Lösenord</label>
+        <input type="password" name="password" class="input" value="" placeholder="Ange ett lösenord"
+            required data-error-required="Du måste ange ett lösenord!" />
+
+        <div class="annytab-spacing-40"></div>
+
+        @*Buttons*@
+        <div>
+            <input type="button" class="button btn-disablable" onclick="submitForm('/kassa/inloggning', '#loginForm')" value="Logga in" disabled />
+            <input type="button" class="button btn-disablable" onclick="submitForm('/kund/konto/skapa', '#loginForm')" value="Skapa konto" disabled />
+            <input type="button" class="button btn-disablable" onclick="submitForm('/kund/glomt-losenord', '#loginForm')" value="Glömt lösenord" disabled />
+        </div>
+    </form>
+</div>
+}
+
+@* Customer details *@
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-address-card fa-fw"></i> Kunduppgifter</h2>
+    <form id="checkoutForm" method="post" enctype="multipart/form-data">
+
+        @*Hidden data*@
+        @Html.AntiForgeryToken()
+
+        <div class="annytab-spacing-40"></div>
+
+        <h3>Allmänna uppgifter</h3>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="CustomerType" class="label">Jag handlar som</label>
+        <select name="CustomerType" class="input" onchange="toggleOrganizationData(this);">
+            <option value="Private Individual" @(Customer != null && Customer.Type.GetValueOrDefault() is "Private Individual" ? "selected" : "")>Privatperson</option>
+            <option value="Company" @(Customer != null && Customer.Type.GetValueOrDefault() is "Company" ? "selected" : "")>Företag</option>
+            <option value="Public Sector" @(Customer != null && Customer.Type.GetValueOrDefault() is "Public Sector" ? "selected" : "")>Offentlig sektor</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="CustomerEmail" class="label">E-post</label>
+        <input type="email" name="CustomerEmail" class="input" value="@(Customer != null ? Customer.Email.GetValueOrDefault() : "")" placeholder="Ange en e-postadress" 
+            required data-error-required="Du måste ange en e-postadress!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <div id="organization-data" style="@(Customer != null && Customer.Type.GetValueOrDefault() != "Private Individual" ? "display:block;" : "display:none;")>
+            
+            <label for="CustomerPersonId" class="label">Organisationsnummer</label>
+            <input type="text" name="CustomerPersonId" class="input" value="@(Customer != null ? Customer.PersonId.GetValueOrDefault() : "")" placeholder="Ange ett organisationsnummer" />
+
+            <div class="annytab-spacing-20"></div>
+
+            <label for="CustomerVatNumber" class="label">VAT-nummer</label>
+            <input type="text" name="CustomerVatNumber" class="input" value="@(Customer != null ? Customer.VatNumber.GetValueOrDefault() : "")" placeholder="Ange ett VAT-nummer" />
+
+            <div class="annytab-spacing-20"></div>
+
+        </div>
+        
+        <label for="CustomerName" class="label">Kontaktperson</label>
+        <input type="text" name="CustomerName" class="input" value="@(Customer != null ? Customer.ContactName.GetValueOrDefault() : "")" placeholder="Ange en kontaktperson" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="CustomerPhone" class="label">Telefonnummer</label>
+        <input type="text" name="CustomerPhone" class="input" value="@(Customer != null ? Customer.PhoneNumber.GetValueOrDefault() : "")" placeholder="Ange ett telefonnummer" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Comment" class="label">Kommentar</label>
+        <textarea name="Comment" class="input" placeholder="Ange en kommentar angående din beställning."></textarea>
+
+        <div class="annytab-spacing-40"></div>
+
+        <h3>Leveransadress</h3>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressName" class="label">Namn</label>
+        <input type="text" name="DeliveryAddressName" class="input" value="@(Customer != null && Customer.DeliveryAddress != null ? Customer.DeliveryAddress.Name.GetValueOrDefault() : "")" placeholder="Ange ett namn" 
+            required data-error-required="Du måste ange ett namn!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressLine1" class="label">Adress</label>
+        <input type="text" name="DeliveryAddressLine1" class="input" value="@(Customer != null && Customer.DeliveryAddress != null ? Customer.DeliveryAddress.Line1.GetValueOrDefault() : "")" placeholder="Ange en adress" 
+            required data-error-required="Du måste ange en adress!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressLine2" class="label">Adress 2</label>
+        <input type="text" name="DeliveryAddressLine2" class="input" value="@(Customer != null && Customer.DeliveryAddress != null ? Customer.DeliveryAddress.Line2.GetValueOrDefault() : "")" placeholder="Ange ytterligare addressinformation" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressPostCode" class="label">Postnummer</label>
+        <input type="text" name="DeliveryAddressPostCode" class="input" value="@(Customer != null && Customer.DeliveryAddress != null ? Customer.DeliveryAddress.PostCode.GetValueOrDefault() : "")" placeholder="Ange ett postnummer" 
+            required data-error-required="Du måste ange ett postnummer!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressCity" class="label">Postort</label>
+        <input type="text" name="DeliveryAddressCity" class="input" value="@(Customer != null && Customer.DeliveryAddress != null ? Customer.DeliveryAddress.City.GetValueOrDefault() : "")" placeholder="Ange en postort (stad)" 
+            required data-error-required="Du måste ange en postort!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressCountryCode" class="label">Land</label>
+        <select name="DeliveryAddressCountryCode" class="input">
+            <option value="SE" @(Customer != null && Customer.DeliveryAddress != null && Customer.DeliveryAddress.CountryCode is "SE" ? "selected" : "")>Sverige</option>
+            <option value="NO" @(Customer != null && Customer.DeliveryAddress != null && Customer.DeliveryAddress.CountryCode is "NO" ? "selected" : "")>Norge</option>
+            <option value="DK" @(Customer != null && Customer.DeliveryAddress != null && Customer.DeliveryAddress.CountryCode is "DK" ? "selected" : "")>Danmark</option>
+        </select>    
+
+        <div class="annytab-spacing-40"></div>
+
+        <div class="checkbox">
+            <input type="checkbox" name="DeviatingInvoiceAddress" value="true" @(Customer == null || Customer.DeliveryAddress == null || Customer.DeliveryAddress.Equals(Customer.InvoiceAddress) ? "" : "checked") onclick="toggleInvoiceAddress();" aria-label="Kryssa i om du vill ange en avvikande fakturaadress" /> <h3>Avvikande fakturaadress</h3>
+        </div>
+
+        <div id="InvoiceAddress" style="@(Customer == null || Customer.DeliveryAddress == null || Customer.DeliveryAddress.Equals(Customer.InvoiceAddress) ? "display:none;" : "display:block;")">
+            
+            <div class="annytab-spacing-20"></div>
+
+            <label for="InvoiceAddressName" class="label">Namn</label>
+            <input type="text" name="InvoiceAddressName" class="input" value="@(Customer != null && Customer.InvoiceAddress != null ? Customer.InvoiceAddress.Name.GetValueOrDefault() : "")" placeholder="Ange ett namn"  />
+
+            <div class="annytab-spacing-20"></div>
+
+            <label for="InvoiceAddressLine1" class="label">Adress</label>
+            <input type="text" name="InvoiceAddressLine1" class="input" value="@(Customer != null && Customer.InvoiceAddress != null ? Customer.InvoiceAddress.Line1.GetValueOrDefault() : "")" placeholder="Ange en adress" />
+            
+            <div class="annytab-spacing-20"></div>
+
+            <label for="InvoiceAddressLine2" class="label">Adress 2</label>
+            <input type="text" name="InvoiceAddressLine2" class="input" value="@(Customer != null && Customer.InvoiceAddress != null ? Customer.InvoiceAddress.Line2.GetValueOrDefault() : "")" placeholder="Ange ytterligare addressinformation" />
+
+            <div class="annytab-spacing-20"></div>
+
+            <label for="InvoiceAddressPostCode" class="label">Postnummer</label>
+            <input type="text" name="InvoiceAddressPostCode" class="input" value="@(Customer != null && Customer.InvoiceAddress != null ? Customer.InvoiceAddress.PostCode.GetValueOrDefault() : "")" placeholder="Ange ett postnummer" />
+
+            <div class="annytab-spacing-20"></div>
+
+            <label for="InvoiceAddressCity" class="label">Postort</label>
+            <input type="text" name="InvoiceAddressCity" class="input" value="@(Customer != null && Customer.InvoiceAddress != null ? Customer.InvoiceAddress.City.GetValueOrDefault() : "")" placeholder="Ange en postort (stad)" />
+
+            <div class="annytab-spacing-20"></div>
+
+            <label for="InvoiceAddressCountryCode" class="label">Land</label>
+            <select name="InvoiceAddressCountryCode" class="input">
+                <option value="SE" @(Customer != null && Customer.InvoiceAddress != null && Customer.InvoiceAddress.CountryCode is "SE" ? "selected" : "")>Sverige</option>
+                <option value="NO" @(Customer != null && Customer.InvoiceAddress != null && Customer.InvoiceAddress.CountryCode is "NO" ? "selected" : "")>Norge</option>
+                <option value="DK" @(Customer != null && Customer.InvoiceAddress != null && Customer.InvoiceAddress.CountryCode is "DK" ? "selected" : "")>Danmark</option>
+            </select>
+
+        </div>
+
+        <div class="annytab-spacing-40"></div>
+    
+        @*Buttons*@
+        <div>
+            <input type="button" class="button btn-disablable" onclick="submitForm('/kassa/order', '#checkoutForm')" value="Skicka order" disabled />
+            <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/'" disabled />
+        </div>
+
+    </form>
+    
+</div>

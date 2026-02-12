@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-frodling-upload
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frodling-se
+  labels:
+    app: frodling-se
+spec:
+  ports:
+    - name: http 
+      port: 80
+      protocol: TCP
+    - name: https
+      port: 443
+      protocol: TCP
+  selector:
+    app: frodling-se
+  type: NodePort
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frodling-se
+  labels:
+    app: frodling-se
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frodling-se
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: frodling-se
+    spec:
+      restartPolicy: Always
+      volumes:
+        - name: pvc-frodling-upload
+          persistentVolumeClaim:
+            claimName: pvc-frodling-upload
+      containers:
+        - image: ghcr.io/annytab/frodling-net-core:latest
+          name: frodling-net-core
+          imagePullPolicy: Always
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          volumeMounts:
+            - name: pvc-frodling-upload
+              mountPath: /app/wwwroot/upload
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "100m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+      imagePullSecrets:
+        - name: githubpat

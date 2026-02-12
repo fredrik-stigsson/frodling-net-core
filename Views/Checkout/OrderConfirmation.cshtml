@@ -1,0 +1,32 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    OrderModel Order = ViewBag.Order;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+<div class="block">
+
+    @* Title *@
+    <h1><i class="fa-solid fa-circle-check fa-fw" style="color:green;"></i> Tack för din order!</h1>
+    <div class="annytab-spacing-20"></div>
+    <p>Tack så mycket för din beställning, vi har skickat ett e-postmeddelande till dig. Du kan granska din order här nedan och även skriva ut en ordebekräftelse. Din order kommer 
+        ej att behandlas innan det att vi har registrerat en betalning via PayPal eller annat betalningssätt, vid betalning via PayPal kommer detta ske direkt.</p>
+
+</div>
+
+<div class="annytab-spacing-40"></div>
+
+<form class="block">
+
+    <div>
+        <button class="button btn-disablable" onclick="printDocument()" disabled>Skriv ut</button>
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/'" disabled />
+    </div>
+
+    <div class="annytab-spacing-20"></div>
+
+    <iframe id="printArea" srcdoc="@ViewBag.Html" frameborder="0" width="100%" height="800px"></iframe>
+    
+</form>

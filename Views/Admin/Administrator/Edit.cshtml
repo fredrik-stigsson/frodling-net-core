@@ -1,0 +1,56 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    AdministratorModel Administrator = ViewBag.Administrator;
+ 
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du skapa en ny administratör eller redigera en befintlig.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<form id="inputForm" action="/admin/administrator/redigera" method="post" enctype="multipart/form-data">
+    
+    <input type="hidden" name="id" value="@Administrator.Id.GetValueOrDefault()" />
+
+    <label for="Email" class="label">E-post</label>
+    <input type="email" name="Email" class="input" value="@Administrator.Email.GetValueOrDefault()" placeholder="Ange en e-postadress" autofocus
+        required data-error-required="Du måste ange en e-postadress!" data-validation-remote="/admin/administrator/validera/epost" 
+        data-error-remote="E-postadressen är upptagen, vänligen välj en annan!" />
+
+    <div class="annytab-spacing-20"></div>
+
+    <label for="Role" class="label">Roll</label>
+    <select name="Role" class="input">
+        <option value="Administrator" @(Administrator.Email.GetValueOrDefault() is "Administrator" ? "selected" : "")>Administratör</option>
+        <option value="Editor" @(Administrator.Email.GetValueOrDefault() is "Editor" ? "selected" : "")>Redaktör</option>
+        <option value="User" @(Administrator.Email.GetValueOrDefault() is "User" ? "selected" : "")>Användare</option>
+    </select>
+
+    <div class="annytab-spacing-20"></div>
+
+    <label for="Password" class="label">Lösenord</label>
+    <input type="password" name="Password" class="input" placeholder="Ange ett lösenord (lämna tomt om du vill behålla det gamla)" />
+
+    <div class="annytab-spacing-20"></div>
+    
+    <label for="Password" class="label">Bekräfta lösenord</label>
+    <input type="password" name="ConfirmPassword" class="input" placeholder="Bekräfta lösenord"
+           data-validation-equalto="Password" data-error-equalto="Lösenordet kunde inte bekräftas!" />
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="submit" class="button btn-disablable" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/administrator'" disabled />
+    </div>
+
+</form>

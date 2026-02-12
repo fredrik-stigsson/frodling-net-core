@@ -1,0 +1,106 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<ProductModel> Products = ViewBag.Products;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* List *@
+<div class="annytab-list">
+
+    @* Panel *@
+    <div class="panel">
+        <input id="selection-error" type="hidden" value="Du måste markera minst en produkt!" />
+        <ul class="select-menu button" onclick="toogleSelectMenu(event);">
+            <li>Åtgärd</li>
+            <ul class="dropdown">
+                <li class="btn-disablable" onclick="listFormAction(['new', '/admin/produkt/redigera/']);" disabled>Skapa ny</li>
+                <li class="btn-disablable" onclick="listFormAction(['edit', '/admin/produkt/redigera/']);" disabled>Redigera</li>
+                <li class="btn-disablable" onclick="listFormAction(['new', '/admin/produkt/inkop/']);" disabled>Inköpsförslag</li>
+                <li class="btn-disablable" onclick="openModal('Bekräfta radering', 'Är du säker på att du vill ta bort markerade produkter.', 
+                    listFormAction, ['delete', '/admin/produkt/radera/']);" disabled>Radera</li>
+            </ul>           
+        </ul>
+        <form action="/admin/produkt" method="post" enctype="application/x-www-form-urlencoded">
+            <select name="pz" class="button">
+                <option value="" disabled>Visa</option>
+                <option value="10" @(ViewBag.Limit is 10 ? "selected" : "")>10</option>
+                <option value="20" @(ViewBag.Limit is 20 ? "selected" : "")>20</option>
+                <option value="40" @(ViewBag.Limit is 40 ? "selected" : "")>40</option>
+                <option value="100" @(ViewBag.Limit is 100 ? "selected" : "")>100</option>
+                <option value="200" @(ViewBag.Limit is 200 ? "selected" : "")>200</option>
+                <option value="500" @(ViewBag.Limit is 500 ? "selected" : "")>500</option>
+            </select>
+            <select name="sf" class="button">
+                <option value="" disabled>Sortera</option>
+                <option value="Title" @(ViewBag.SortField is "Title" ? "selected" : "")>Titel</option>
+                <option value="DateAdded" @(ViewBag.SortField is "DateAdded" ? "selected" : "")>Tillagd</option>
+                <option value="DateUpdated" @(ViewBag.SortField is "DateUpdated" ? "selected" : "")>Uppdaterad</option>
+                <option value="PageViews" @(ViewBag.SortField is "PageViews" ? "selected" : "")>Sidvisningar</option>
+            </select>
+            <select name="so" class="button">
+                <option value="" disabled><b>Ordna</b></option>
+                <option value="ASC" @(ViewBag.SortOrder is "ASC" ? "selected" : "")>Stigande</option>
+                <option value="DESC" @(ViewBag.SortOrder is "DESC" ? "selected" : "")>Fallande</option>
+            </select>
+            <input type="text" name="kw" class="button" value="@System.Web.HttpUtility.UrlDecode(ViewBag.Keywords)" placeholder="Sök .."/>
+            <input type="submit" name="search" class="button btn-disablable" value="Sök" disabled />
+        </form>
+    </div>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* List *@
+    <table>
+        <thead>
+            <tr>
+                <th class="check"><input type="checkbox" value="true" onclick="checkToggle(this);" /></th>
+                <th class="image">Bild</th>
+                <th class="body">Innehåll</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if(Products == null || Products.Count == 0) {
+            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="3"><i>Kunde inte hitta några produkter, <a href="/admin/produkt/redigera">Vill du lägga till en ny produkt?</a></i></td></tr>
+            <tr><td colspan="3"></td></tr>
+        }
+        else {
+            @foreach(ProductModel Product in Products) {
+            <tr id="@Product.Id.GetValueOrDefault()">
+                <td class="check">
+                    <input type="checkbox" name="select" class="select" data-id="@Product.Id.GetValueOrDefault()"/>
+                </td>
+                <td class="image">
+                    <img src="/upload/product/@Product.MainImage.GetValueOrDefault()" alt="@Product.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'">
+                </td>
+                <td class="body">
+                    <a href="/admin/produkt/redigera/@Product.Id.GetValueOrDefault()"><h2>@Product.Title.GetValueOrDefault()</h2></a>
+                    <p>@Product.MetaDescription.GetValueOrDefault()</p>
+                    <div class="annytab-spacing-20"></div>
+                    <p>@Html.Raw(Product.GetStockAvailability(Product.BundleOfProductsMapping, CurrentCulture).Message.GetValueOrDefault())</p>
+                </td>
+            </tr>
+            }
+        }
+        
+        <tr><td colspan="3"></td></tr>
+        </tbody>
+    </table>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* Paging *@
+    <div class="paging">
+        <a href="admin/produkt?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit" class="button first" title="Första"><i class="fa-solid fa-angles-left"></i></a>
+        <a href="admin/produkt?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit&next=@ViewBag.Next" class="button next" title="Nästa"><i class="fa-solid fa-angle-right"></i></a> 
+    </div>
+
+</div>

@@ -1,0 +1,311 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ShopOptions ShopOptions = ViewBag.ShopOptions;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+    string DocumentType = ViewBag.DocumentType;
+    OrderModel Order = ViewBag.Order;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@Order.GetDocumentType(DocumentType)</title>
+    <meta charset="utf-8" />
+    <style id="annytab-dox-style">
+        .annytab-dox-container {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 14px;
+            line-height: 21px;
+            max-width: 1024px;
+        }
+        .annytab-dox-header {
+            margin: 0px 0px 0px 0px;
+            padding: 2px;
+        }
+        .annytab-dox-header-left {
+            float: left;
+            vertical-align: middle;
+            font-size: 28px;
+            font-weight: bold;
+            line-height: 40px;
+        }
+        .annytab-dox-header-right {
+            float: right;
+            border: 1px solid #cccccc;
+            border-radius: 0;
+            padding: 0px 8px 0px 8px;
+            margin-right: 2px;
+        }
+        .annytab-dox-text-large {
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 21px;
+        }
+        .annytab-dox-text-normal {
+            font-size: 12px;
+            line-height: 18px;
+            vertical-align: middle;
+            padding: 1px;
+        }
+        .annytab-dox-space-large {
+            clear: both;
+            margin-bottom: 20px;
+        }
+        .annytab-dox-space-normal {
+            clear: both;
+            margin-bottom: 10px;
+        }
+        .annytab-dox-table {
+            display: table;
+            width: 100%;
+        }
+        .annytab-dox-table-spacing {
+            border-spacing: 2px;
+        }
+        .annytab-dox-table-row {
+            display: table-row;
+        }
+        .annytab-dox-table-cell {
+            display: table-cell;
+            padding: 5px;
+            width: 50%;
+            vertical-align: top;
+        }
+        .annytab-dox-cell-border {
+            border: 1px solid #cccccc;
+            border-radius: 0;
+        }
+        .annytab-dox-table-th {
+            display: table-cell;
+            vertical-align: middle;
+            background-color: #d9d9d9;
+            border-bottom: 1px solid #cccccc;
+            -webkit-print-color-adjust: exact;
+            font-weight: bold;
+            font-size: 12px;
+            line-height: 22px;
+            padding: 5px;
+        }
+        .annytab-dox-table-td {
+            display: table-cell;
+            font-size: 12px;
+            line-height: 18px;
+            border-bottom: 1px solid #cccccc;
+            vertical-align: middle;
+            padding: 5px;
+            -webkit-print-color-adjust: exact;
+        }
+        .annytab-dox-container-totals {
+            display: block;
+            margin: 0px;
+            padding: 10px;
+            text-align: right;
+            background-color: #d9d9d9;
+            -webkit-print-color-adjust: exact;
+            border-radius: 0;
+        }
+        .annytab-dox-container-border {
+            clear: both;
+            margin: 0px;
+            padding: 10px;
+            border: 1px solid #d9d9d9;
+            -webkit-print-color-adjust: exact;
+            border-radius: 0;
+            font-size: 12px;
+            line-height: 18px;
+        }
+        .annytab-dox-footer {
+            border-top: 1px solid #d9d9d9;
+        }
+        .page-block {
+            page-break-inside: avoid;
+        }
+    </style>
+</head>
+<body>
+
+    @*Container*@
+    <div class="annytab-dox-container">
+
+        @*Header*@
+        <div class="annytab-dox-header page-block">
+            <div class="annytab-dox-header-left">@Order.GetDocumentType(DocumentType)</div>
+            <div class="annytab-dox-header-right">
+                <span class="annytab-dox-text-large">Datum</span><br />
+                <span class="annytab-dox-text-normal">@Order.IssueDate.GetValueOrDefault(DateTime.MinValue).ToString("d", CurrentCulture)</span>
+            </div>
+            <div class="annytab-dox-header-right">
+                <span class="annytab-dox-text-large">Nummer</span><br />
+                <span class="annytab-dox-text-normal">@(DocumentType == "Invoice" ? "FR-" + Order.Id.GetValueOrDefault() : Order.Id.GetValueOrDefault())</span>
+            </div>
+            <div style="clear:both;"></div>
+        </div>
+
+        <div class="annytab-dox-space-large"></div>
+
+        @*Addresses*@
+        <div class="annytab-dox-table annytab-dox-table-spacing page-block">
+            <div class="annytab-dox-table-cell annytab-dox-cell-border">
+                <div class="annytab-dox-text-large">Leveransadress</div>
+                @if(Order.DeliveryAddress != null) {
+                <div class="annytab-dox-text-normal">@Order.DeliveryAddress.Name.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">@Order.DeliveryAddress.Line1.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">@Order.DeliveryAddress.Line2.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">@(Order.DeliveryAddress.PostCode.GetValueOrDefault() + " " + Order.DeliveryAddress.City.GetValueOrDefault())</div>
+                <div class="annytab-dox-text-normal">@Tools.GetCountryName(Order.DeliveryAddress.CountryCode.GetValueOrDefault("SE"))</div>
+                }
+            </div>
+            <div class="annytab-dox-table-cell annytab-dox-cell-border">
+                <div class="annytab-dox-text-large">Fakturaadress</div>
+                @if(Order.InvoiceAddress != null) {
+                <div class="annytab-dox-text-normal">@Order.InvoiceAddress.Name.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">@Order.InvoiceAddress.Line1.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">@Order.InvoiceAddress.Line2.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">@(Order.InvoiceAddress.PostCode.GetValueOrDefault() + " " + Order.InvoiceAddress.City.GetValueOrDefault())</div>
+                <div class="annytab-dox-text-normal">@Tools.GetCountryName(Order.InvoiceAddress.CountryCode.GetValueOrDefault("SE"))</div>
+                }
+            </div>
+        </div>
+
+        <div class="annytab-dox-space-normal"></div>
+
+        @*Information*@
+        <div class="annytab-dox-table annytab-dox-table-spacing page-block">
+            <div class="annytab-dox-table-cell">
+                <div class="annytab-dox-text-normal">Vår referens: Fredrik Stigsson</div>
+                <div class="annytab-dox-text-normal">Bankgiro: 789-3514</div>
+                <div class="annytab-dox-text-normal">Swish: 123 537 03 66</div>
+                <div class="annytab-dox-text-normal">BIC: SWEDSESS</div>
+                <div class="annytab-dox-text-normal">IBAN: SE4680000816959239073274</div>
+            </div>
+            <div class="annytab-dox-table-cell">
+                <div class="annytab-dox-text-normal">Er referens: @Order.CustomerName.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">Er e-post: @Order.CustomerEmail.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">Betalningsvillkor: @Order.TermsOfPayment.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">Leveransvillkor: @Order.TermsOfDelivery.GetValueOrDefault()</div>
+                <div class="annytab-dox-text-normal">Leveranssätt: @Order.ModeOfDelivery.GetValueOrDefault()</div>
+                @if(DocumentType == "Invoice") {
+                    Int32 days = 0;
+                    Int32.TryParse(Order.TermsOfPayment.GetValueOrDefault(), NumberStyles.Any, CultureInfo.InvariantCulture, out days);
+                    <span class="annytab-dox-text-normal">Förfallodatum: @Order.IssueDate.GetValueOrDefault(DateTime.MinValue).AddDays(days).ToString("d", CurrentCulture)</span>
+                }
+            </div>
+        </div>
+
+        <div class="annytab-dox-space-normal"></div>
+
+        @*Product rows*@
+        <div class="annytab-dox-table">
+            <div class="annytab-dox-table-row">
+                <div class="annytab-dox-table-th" style="width:150px;text-align:left;">Artikelnummer</div>
+                <div class="annytab-dox-table-th" style="width:300px;text-align:left;">Beskrivning</div>
+                <div class="annytab-dox-table-th" style="width:150px;text-align:right;">Antal</div>
+                <div class="annytab-dox-table-th" style="width:150px;text-align:right;">Enhetspris</div>
+                <div class="annytab-dox-table-th" style="width:150px;text-align:right;">Summa</div>
+            </div>
+
+            @* Order rows *@
+            @if(Order.OrderItems != null && Order.OrderItems.Count > 0) { 
+                foreach (OrderItemModel Row in Order.OrderItems) {
+
+                    // Get an options string
+                    string options = "";
+                    if(Row.Options != null && Row.Options.Count > 0) {
+                        foreach(KeyValuePair<string, string> Entry in Row.Options) {
+                            options += " " + Entry.Key + ": " + Entry.Value + ",";
+                        }
+                        options = options.Trim();
+                        options = options.TrimEnd(',');
+                        options = " (" + options + ")";
+                    }
+                    
+                    // Calculate the row sum
+                    decimal RowSum = Math.Round(Row.UnitPrice.GetValueOrDefault(0M) * Row.Quantity.GetValueOrDefault(0M) * 100, MidpointRounding.AwayFromZero) / 100;
+                    <div class="annytab-dox-table-row">
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:left">@Row.ProductCode.GetValueOrDefault()</div>
+                        <div class="annytab-dox-table-td" style="width:300px;text-align:left;">@(Row.ProductName.GetValueOrDefault() + options)</div>
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:right;">@(Row.Quantity.GetValueOrDefault(0M) + " " + Row.UnitCode.GetValueOrDefault("st"))</div>
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:right;">@Row.UnitPrice.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture)</div>
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:right;">@RowSum.ToString("##,0.##", CurrentCulture)</div>
+                    </div>
+
+                    if(Row.SubRows != null && Row.SubRows.Count > 0) {
+                        foreach(OrderItemModel SubRow in Row.SubRows) {
+                        <div class="annytab-dox-table-row">
+                            <div class="annytab-dox-table-td" style="width:150px;text-align:left">&#11169; @SubRow.ProductCode.GetValueOrDefault()</div>
+                            <div class="annytab-dox-table-td" style="width:300px;text-align:left;">@SubRow.ProductName.GetValueOrDefault()</div>
+                            <div class="annytab-dox-table-td" style="width:150px;text-align:right;">@(SubRow.Quantity.GetValueOrDefault(0M) + " " + SubRow.UnitCode.GetValueOrDefault("st"))</div>
+                            <div class="annytab-dox-table-td" style="width:150px;text-align:right;">-</div>
+                            <div class="annytab-dox-table-td" style="width:150px;text-align:right;">-</div>
+                        </div>
+                        }
+                    }
+                }
+            }
+            
+            @* Freight *@
+            @if(Order.FreightSpecification != null && Order.FreightSpecification.Count > 0) {
+                foreach(KeyValuePair<decimal, decimal> Entry in Order.FreightSpecification) {
+                    
+                    // Calculate the row sum
+                    <div class="annytab-dox-table-row">
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:left">@("FRAKT-" + (Entry.Key * 100).ToString("##.##", CurrentCulture) + "")</div>
+                        <div class="annytab-dox-table-td" style="width:300px;text-align:left;">@("Frakt " + (Entry.Key * 100).ToString("##.##", CurrentCulture) + " %")</div>
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:right;">1 st</div>
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:right;">@Entry.Value.ToString("##,0.##", CurrentCulture)</div>
+                        <div class="annytab-dox-table-td" style="width:150px;text-align:right;">@Entry.Value.ToString("##,0.##", CurrentCulture)</div>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="annytab-dox-space-large"></div>
+
+        @*Total amounts*@
+        <div class="annytab-dox-container-totals page-block">
+            <div class="annytab-dox-text-normal">@("Nettosumma: " + (Order.SubTotal.GetValueOrDefault(0M) + Order.FreightTotal.GetValueOrDefault(0M)).ToString("##,0.##", CurrentCulture) + " " + Order.CurrencyCode.GetValueOrDefault())</div>
+            @if(Order.VatSpecification != null && Order.VatSpecification.Count > 0) {
+                foreach (KeyValuePair<decimal, VatSpecificationModel> Entry in Order.VatSpecification) {
+                    <div class="annytab-dox-text-normal" style="font-style:italic;">@("Moms " + (Entry.Key * 100).ToString("##,0.##", CurrentCulture) + " %: " + Entry.Value.TaxAmount.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) + " " + Order.CurrencyCode.GetValueOrDefault())</div>
+                }
+            }
+            <div class="annytab-dox-text-normal"><b>@("Momssumma: " + Order.VatTotal.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) + " " + Order.CurrencyCode.GetValueOrDefault())</b></div>
+            <div class="annytab-dox-text-normal">@("Avrundning: " + Order.Rounding.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) + " " + Order.CurrencyCode.GetValueOrDefault())</div>
+            <div class="annytab-dox-space-normal"></div>
+            @if(DocumentType == "Invoice") {
+                <div class="annytab-dox-text-large">@("ATT BETALA: " + Order.Total.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) + " " + Order.CurrencyCode.GetValueOrDefault())</div>
+            }
+            else {
+                <div class="annytab-dox-text-large">@("TOTALT: " + Order.Total.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) + " " + Order.CurrencyCode.GetValueOrDefault())</div>
+            }
+            
+        </div>
+
+        <div class="annytab-dox-space-normal"></div>
+
+        @*Message*@
+        <div class="annytab-dox-container-border page-block">
+            @Order.Comment.GetValueOrDefault()
+        </div>
+
+        <div class="annytab-dox-space-normal"></div>
+
+        @*Address information*@
+        <div class="annytab-dox-footer page-block">
+            <span class="annytab-dox-text-normal">A Name Not Yet Taken AB &#149; </span>
+            <span class="annytab-dox-text-normal">Skonertgatan 12 &#149; </span>
+            <span class="annytab-dox-text-normal">302 38 &#149; </span>
+            <span class="annytab-dox-text-normal">Halmstad &#149; </span>
+            <span class="annytab-dox-text-normal">Sweden &#149; </span>
+            <span class="annytab-dox-text-normal">Säte: Halmstad &#149; </span>
+            <span class="annytab-dox-text-normal">Organisationsnummer: 556864-2747 &#149; </span>
+            <span class="annytab-dox-text-normal">Vat-nummer: SE556864274701 &#149; </span>
+            <span class="annytab-dox-text-normal">E-post: info@annytab.se</span>
+        </div>
+
+        <div class="annytab-dox-space-normal"></div>
+
+    </div>
+
+</body>
+</html>

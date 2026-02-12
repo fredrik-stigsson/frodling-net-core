@@ -1,0 +1,43 @@
+﻿@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    CustomerModel Customer = ViewBag.Customer;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+<div class="block">
+
+    @* Title *@
+    <h1>@ViewBag.Title</h1>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* Body *@
+    <p>Hej, du är nu inloggad och kan hitta information om uppgifter som vi har registrerade om dig. Nu kan du uppdatera dina uppgifter, göra nya beställningar och hitta information om tidigare gjorda beställningar.</p>
+
+    <div class="annytab-spacing-20"></div>
+
+    <h2>Dina uppgifter (<a href="/kund/redigera">redigera?</a>)</h2>
+    <p>E-post: @Customer.Email.GetValueOrDefault("Ej angivet")</p>
+    <p>Handlar som: @Customer.GetCustomerType()</p>
+    @if(Customer.Type != "Private Individual") {
+        <p>Organisationsnummer: @Customer.PersonId.GetValueOrDefault("Ej angivet")</p>
+        <p>VAT-nummer: @Customer.VatNumber.GetValueOrDefault("Ej angivet")</p>
+    }
+    <p>Kontaktperson: @Customer.ContactName.GetValueOrDefault("Ej angivet")</p>
+    <p>Telefonnummer: @Customer.PhoneNumber.GetValueOrDefault("Ej angivet")</p>
+
+    <div class="annytab-spacing-20"></div>
+
+    <p>Du kan enkelt radera ditt konto genom att klicka på nedanstående knapp. Vi behandlar dina personuppgifter i enlighet med vår integritetspolicy, du kan <a href="/integritetspolicy" target="_blank">läsa vår integritetspolicy här</a>.</p>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <a href="/kund/konto/radera" class="button-red btn-disablable" disabled>Radera konto</a>
+    </div>
+
+</div>
+

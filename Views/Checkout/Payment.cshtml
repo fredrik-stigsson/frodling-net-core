@@ -1,0 +1,184 @@
+﻿@{
+
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ShopOptions ShopOptions = ViewBag.ShopOptions;
+    OrderModel Order = ViewBag.Order;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+@* Title and Description *@
+<div class="block">
+
+    <h1>@ViewBag.Title</h1>
+    <div class="annytab-spacing-20"></div>
+    <p>Här kan du betala för din order. Du kan betala via PayPal, Swish eller Bankgiro. Du får snabbast orderhantering om du betalar via PayPal eller Swish. Vid manuell betalning 
+        skall du ange: <b>@("FR-" + Order.Id.GetValueOrDefault())</b> som betalningsreferens. Din order kommer 
+        ej att behandlas innan det att vi har registrerat en betalning via PayPal eller annat betalningssätt, vid betalning via PayPal kommer detta ske direkt.
+    </p>
+
+</div>
+
+<div class="annytab-spacing-40"></div>
+
+@* PayPal Checkout *@
+<div class="block">
+    
+    <h2><i class="fa-solid fa-credit-card fa-fw"></i> PayPal</h2>
+    <div class="annytab-spacing-20"></div>
+    <div style="max-width:750px;">
+        <div id="paypal-button-container"></div>
+        <div id="result-message" class="error"></div>
+    </div>
+
+</div>
+
+<div class="annytab-spacing-40"></div>
+
+@* Invoice *@
+<form class="block">
+
+    <h2><i class="fa-solid fa-print fa-fw"></i> Förhandsgranska</h2>
+
+    <div class="annytab-spacing-20"></div>
+
+    <div class="swish-block">
+        <div class="text">Betala med Swish</div>
+        <img src="@ViewBag.QrCode" alt="Swish" />
+    </div>
+
+    <div class="annytab-spacing-20"></div>
+
+    <iframe id="printArea" srcdoc="@ViewBag.Html" frameborder="0" width="100%" height="800px"></iframe>
+
+    <div class="annytab-spacing-20"></div>
+
+    <div>
+        <button class="button btn-disablable" onclick="printDocument()" disabled>Skriv ut faktura</button>
+    </div>
+    
+</form>
+
+@section Scripts {
+
+    <script src="https://www.paypal.com/sdk/js?client-id=@(ShopOptions!.PayPalOptions!.ClientId!.GetValueOrDefault())&locale=sv_SE&currency=SEK&components=buttons,marks,card-fields" 
+        data-sdk-integration-source="developer-studio" 
+        crossorigin="anonymous"></script>
+    <script>
+
+    @* Send conversion value to Google Ads *@
+    gtag('event', 'conversion', {
+        'send_to': 'AW-1069953109/Fg3ECJXTWRDV4Jj-Aw',
+        'value': @Order.Total.GetValueOrDefault(0M).ToString("##.##", CultureInfo.InvariantCulture),
+        'currency': 'SEK',
+        'transaction_id': '@Order.Id.GetValueOrDefault()'
+    });
+
+    // Process paypal payments
+    const paypalButtons = window.paypal.Buttons({
+        style: {
+            shape: "rect",
+            layout: "vertical",
+            color: "gold",
+            label: "paypal",
+        },
+        message: {
+            amount: @Order.Total.GetValueOrDefault(0M).ToString("##.##", CultureInfo.InvariantCulture),
+        },
+        async createOrder() {
+            
+            try {
+
+                // Create paypal order
+                const response = await fetch("/kassa/paypal/order/" + '@Order.Id.GetValueOrDefault()', { method: "GET" });
+
+                // Get order response
+                const orderData = await response.json();
+
+                // Return order id on success
+                if (orderData.id) {
+
+                    return orderData.id;
+                }
+
+                // Get error details
+                const errorDetail = orderData?.details?.[0];
+                const errorMessage = errorDetail ? `${errorDetail.issue} ${errorDetail.description} (${orderData.debug_id})` : JSON.stringify(orderData);
+
+                // Throw new error to be catched
+                throw new Error(errorMessage);
+
+            } 
+            catch (error) {
+
+                // Log the error
+                console.error(error);
+
+                // Display an error message to the customer
+                resultMessage('PayPal kunde inte initieras', error);
+            }
+        },
+        async onApprove(data, actions) {
+            
+            try {
+                
+                // Capture a paypal order
+                const response = await fetch('/kassa/paypal/betala/' + data.orderID, {method: "GET"});
+
+                // Get order data
+                const orderData = await response.json();
+   
+                // Get error details
+                const errorDetail = orderData?.details?.[0];
+
+                // Handle events
+                if (errorDetail?.issue === "INSTRUMENT_DECLINED") {
+                    
+                    // (1) Recoverable INSTRUMENT_DECLINED -> call actions.restart()
+                    return actions.restart();
+                } 
+                else if (errorDetail) {
+                    
+                    // (2) Other non-recoverable errors -> Show a failure message
+                    throw new Error(`${errorDetail.description} (${orderData.debug_id})`);
+
+                } 
+                else if (!orderData.purchase_units) {
+                    
+                    throw new Error(JSON.stringify(orderData));
+                } 
+                else 
+                {
+                    // (3) Successful transaction -> Show confirmation or thank you message
+                    actions.redirect('@ShopOptions!.GeneralOptions!.BaseUrl.GetValueOrDefault()' + '/kassa/orderbekraftelse/' + '@Order.Id.GetValueOrDefault()');
+                }
+            } 
+            catch (error) {
+
+                // Log error
+                console.error(error);
+
+                // Display an error message to the customer
+                resultMessage('Betalningstransaktion kunde inte genomföras', error);
+            }
+        },
+        
+        });
+        paypalButtons.render("#paypal-button-container");
+
+        // Print result message to user
+        function resultMessage(title, message) {
+
+            // Get container
+            const container = document.querySelector("#result-message");
+
+            // Insert error message
+            container.innerHTML = '<div class="annytab-spacing-20"></div><h2 class="error"><i class="fa-solid fa-square-xmark"></i> ' + title + '</h2>'
+                + '<div class="annytab-spacing-20"></div>'
+                + '<p>' + message + '</p>';
+
+        } // End of the resultMessage method
+
+</script>
+}

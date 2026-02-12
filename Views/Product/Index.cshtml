@@ -1,0 +1,208 @@
+﻿@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ShopOptions ShopOptions = ViewBag.ShopOptions;
+    ProductModel Product = ViewBag.Product;
+    decimal? DiscountFactor = ViewBag.DiscountFactor;
+    decimal? VatFactor = ViewBag.VatFactor;
+    IList<ProductModel>? Accessories = ViewBag.Accessories;
+    StockAvailabilityModel StockAvailability = ViewBag.StockAvailability;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+    Dictionary<String, Microsoft.Extensions.Primitives.StringValues> QueryParameters = ViewBag.QueryParameters;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+@* Product *@
+<div class="block">
+    <h1>@ViewBag.Title</h1>
+    <div class="summary">
+        <div class="text hide">
+            <p>@Html.Raw(Product.Body.GetValueOrDefault())</p>
+            <div class="overlay"></div>
+        </div>
+        <div class="panel">
+            <div class="button" onclick="toggleShowText();"><i class="fa-solid fa-chevron-down fa-fw"></i> Visa mer</div>
+        </div>
+    </div>
+</div>
+
+@* Product *@
+<div class="annytab-spacing-40"></div>
+<div class="block">
+
+    <div class="flex-row-content">
+        
+        <div class="col-32">
+            <img id="main-image" loading="lazy" src="/upload/product/@Product.MainImage.GetValueOrDefault()" class="annytab-lightbox" data-href="/upload/product/@Product.MainImage.GetValueOrDefault()" data-lightbox-group="product" alt="@Product.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371" onclick="annytab.lightbox.open(this)" />
+            @if(Product.AdditionalImages != null && Product.AdditionalImages.Count > 0) {
+                <div class="annytab-spacing-20"></div>
+                <div class="flex-row-content">
+                    <img loading="lazy" src="/upload/product/@Product.MainImage.GetValueOrDefault()" class="col-30 annytab-lightbox" data-href="/upload/product/@Product.MainImage.GetValueOrDefault()" data-lightbox-group="product" alt="@Product.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371" onclick="annytab.lightbox.open(this)" />
+                @foreach(string Uri in Product.AdditionalImages) {
+                    <img loading="lazy" src="/upload/product/@Uri.GetValueOrDefault()" class="col-30 annytab-lightbox" data-href="/upload/product/@Uri.GetValueOrDefault()" data-lightbox-group="product" alt="@Uri.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371" onclick="annytab.lightbox.open(this)" />
+                }
+                </div>
+            }
+
+        </div>
+        <div class="col-29">
+            
+            <form id="inputForm" method="post" enctype="multipart/form-data">
+
+                @* Hidden data *@
+                <input type="hidden" name="ProductId" value="@Product.Id.GetValueOrDefault()" />
+                <input type="hidden" name="ProductCode" data-code="@Product.ProductCode.GetValueOrDefault()" value="@Product.ProductCode.GetValueOrDefault()" />
+                <input type="hidden" name="ManufacturerCode" value="@(Product.VariantData != null && Product.VariantData.ContainsKey(Product.ProductCode.GetValueOrDefault()) ? Product.VariantData[Product.ProductCode.GetValueOrDefault()].ManufacturerCode.GetValueOrDefault() : "")" />
+                <input type="hidden" name="ProductName" value="@Product.Title.GetValueOrDefault()" />
+                <input type="hidden" name="VatFactor" value="@VatFactor.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" />
+                <input type="hidden" name="DiscountFactor" value="@DiscountFactor.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" />
+                <input type="hidden" name="ProductPrice" value="@Product.GetPrice(VatFactor.GetValueOrDefault(0M), DiscountFactor.GetValueOrDefault(0M)).ToString(CultureInfo.InvariantCulture)" />
+                <input type="hidden" name="OrdinaryPrice" value="@Product.GetPrice(VatFactor.GetValueOrDefault(0M), 1M).ToString(CultureInfo.InvariantCulture)" />
+                <input type="hidden" name="ProductGtin" value="@(Product.VariantData != null && Product.VariantData.ContainsKey(Product.ProductCode.GetValueOrDefault()) ? Product.VariantData[Product.ProductCode.GetValueOrDefault()].Gtin.GetValueOrDefault() : "")" />
+                <input type="hidden" name="ProductWeight" value="@(Product.VariantData != null && Product.VariantData.ContainsKey(Product.ProductCode.GetValueOrDefault()) ? Product.VariantData[Product.ProductCode.GetValueOrDefault()].WeightInGram.GetValueOrDefault(0M) : "")" />
+                <input type="hidden" name="OutOfStockStatus" value="@Product.OutOfStockStatus.GetValueOrDefault("Out Of Stock")" />
+                <input type="hidden" name="VariantImage" data-src="@Product.MainImage.GetValueOrDefault()" value="@Product.MainImage.GetValueOrDefault()" />
+                <input type="hidden" name="ProductUnitCode" value="@Product.UnitCode.GetValueOrDefault("st")" />
+                <input type="hidden" name="ProductStockStatus" value="@StockAvailability.Message.GetValueOrDefault()" />
+
+                @* Variant data *@
+                @if(Product.VariantData != null && Product.VariantData.Count > 1) {
+                <div id="variant-data" style="display:none;">
+                    @foreach(KeyValuePair<string, ProductVariantModel> Entry in Product.VariantData) {
+                        <div id="@Entry.Key.GetValueOrDefault()">
+                            <div class="VariantManufacturerCode">@Entry.Value.ManufacturerCode.GetValueOrDefault()</div>
+                            <div class="VariantGtin">@Entry.Value.Gtin.GetValueOrDefault()</div>
+                            <div class="VariantUnitPrice">@Entry.Value.UnitPrice.GetValueOrDefault(0M)</div>
+                            <div class="VariantWeightInGram">@Entry.Value.WeightInGram.GetValueOrDefault(0M)</div>
+                            <div class="VariantQuantityInStock">@Entry.Value.QuantityInStock.GetValueOrDefault(0M)</div>
+                            <div class="VariantImage">@Entry.Value.Image.GetValueOrDefault()</div>
+                        </div>                     
+                    } 
+                </div>
+                }
+
+                @* Options *@
+                @if(Product.Options != null && Product.Options.Count > 0) {
+                    @foreach(KeyValuePair<string, List<OptionModel>> Entry in Product.Options) {
+                        <label for="@Entry.Key.GetValueOrDefault()" class="label">VÄLJ @Entry.Key.GetValueOrDefault().ToUpper()</label>
+                        <div class="selectmenu">
+                            <select name="@Entry.Key.GetValueOrDefault()" onchange="updateProduct();" required>
+                                <option value="" data-code="">--- Inget val ---</option>
+                                @foreach(OptionModel Option in Entry.Value){
+                                    <option data-code="@Option.ProductCodeSuffix.GetValueOrDefault()" @(QueryParameters.ContainsKey(Entry.Key.GetValueOrDefault()) && QueryParameters[Entry.Key.GetValueOrDefault()] == Option.Title.GetValueOrDefault() ? "selected" : "")>@Option.Title.GetValueOrDefault()</option>
+                                }
+                            </select>
+                            <i class="arrow fa-solid fa-angle-down fa-fw"></i>
+                        </div>
+                        
+                        <div class="annytab-spacing-20"></div>
+                    }
+                }
+                
+                <p>ARTIKELNUMMER: <span class="product-code" data-code="@Product.ProductCode.GetValueOrDefault()">@Product.ProductCode.GetValueOrDefault()</span></p>
+                <p>GTIN: <span class="product-gtin">@(Product.VariantData != null && Product.VariantData.ContainsKey(Product.ProductCode.GetValueOrDefault()) ? Product.VariantData[Product.ProductCode.GetValueOrDefault()].Gtin.GetValueOrDefault("Ej angivet") : "Ej angivet")</span></p>
+                <p>LAGERSTATUS: <span class="stock-status">@Html.Raw(StockAvailability.Message.GetValueOrDefault())</span></p>
+
+                <div class="annytab-spacing-20"></div>
+                
+                @if(Product.Discount.GetValueOrDefault(0M) > 0M) {
+                    <p class="ordinary-price">(@Product.GetPrice(VatFactor.GetValueOrDefault(0M), 1M).ToString("##,0.##", CurrentCulture) SEK)</p>        
+                }
+                <p><span class="product-price">@Product.GetPrice(VatFactor.GetValueOrDefault(0M), DiscountFactor.GetValueOrDefault(0M)).ToString("##,0.##", CurrentCulture) SEK</span></p>
+                <div><i>(Pris per @Product.GetUnit().ToLower(), inklusive moms)</i></div>
+
+                @* Add to cart *@
+                <div class="annytab-spacing-40"></div>
+                @if(Product.AffiliateLink.GetValueOrDefault("") != "") {
+                    <div class="annytab-spacing-40"></div>
+                    <a href="@Product.AffiliateLink.GetValueOrDefault()" class="button btn-disablable" disabled><i class="fa-solid fa-arrow-up-right-from-square fa-fw"></i> Köp via extern webbplats</a>
+                }
+                else if (ShopOptions.GeneralOptions!.ClosedForVacation.GetValueOrDefault() > DateTime.UtcNow) {
+                    <h3 style="color:red;"><i class="fa-solid fa-earth-europe fa-fw"></i> Stängt för semester</h3>
+                    <i>Vi har semesterstängt just nu och vi kan därför inte behandlar några beställningar för tillfället, 
+                        du är välkommen tillbaka efter <b>@ShopOptions.GeneralOptions!.ClosedForVacation.GetValueOrDefault().ToString("yyyy-MM-dd")</b>.</i>
+                }
+                else {
+                    <input type="number" name="Quantity" value="1" class="quantity" min="0" max="@(Product.OutOfStockStatus == "Out Of Stock" ? StockAvailability.Quantity.GetValueOrDefault(0M) : decimal.MaxValue)" step="any" aria-label="Ange antal att lägga i varukorgen" />
+                    <button id="add-to-cart-button" class="button btn-disablable" onclick="addToCart();" @(StockAvailability.Status.GetValueOrDefault() == "Out Of Stock" || Product.Inactive == true ? "disabled" : "") disabled><i class="fa-solid fa-cart-arrow-down fa-fw"></i> Lägg i varukorg</button>
+                }
+                
+            </form>
+
+        </div>
+        <div class="col-29">
+            
+            <p>VARUMÄRKE: @Product.Brand.GetValueOrDefault("Ej angivet")</p>
+            <p>SKICK: @Product.GetCondition()</p>
+            <p>VIKT: <span class="product-weight">@(Product.VariantData != null && Product.VariantData.ContainsKey(Product.ProductCode.GetValueOrDefault()) ? Product.VariantData[Product.ProductCode.GetValueOrDefault()].WeightInGram.GetValueOrDefault(0M) + " gram" : "Ej angivet")</span></p>
+            <p>ENHET: @Product.GetUnit()</p>
+
+            @* Bundle Products *@
+            @if(Product.BundleOfProductsMapping != null && Product.BundleOfProductsMapping.Count > 0) {
+            <div class="annytab-spacing-20"></div>
+            <span>Denna produkt består av:</span>
+            <div class="flex-row-content-nowrap">
+                @foreach(KeyValuePair<ProductItemModel, ProductModel> Entry in Product.BundleOfProductsMapping) {
+                    <div class="col-75 underline">
+                        <a href="/produkt/@Entry.Value.PageName.GetValueOrDefault()"><b>@Entry.Value.Title.GetValueOrDefault()</b></a>
+                        <div>@Entry.Value.ProductCode.GetValueOrDefault()</div>
+                    </div>
+                    <div class="col-25 right underline">
+                        <div>@Entry.Key.Quantity.GetValueOrDefault(0M) / @Product.UnitCode.GetValueOrDefault("st")</div>
+                    </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* Accessories *@
+@if(Accessories != null && Accessories.Count > 0) {
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-arrow-right-from-bracket"></i> Tillbehör</h2>
+    <div class="annytab-spacing-20"></div>
+    <ul class="items">
+        @foreach (ProductModel Item in Accessories) {
+        <li>
+            <a href="/produkt/@Item.PageName.GetValueOrDefault()">
+                <img loading="lazy" src="/upload/product/@Item.MainImage.GetValueOrDefault()" alt="@Item.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371" />
+            </a>
+            <a href="/produkt/@Item.PageName.GetValueOrDefault()"><h3>@Item.Title.GetValueOrDefault().ToUpper()</h3></a>
+            <div class="annytab-spacing-20"></div>
+            <p>@Item.MetaDescription.GetValueOrDefault()</p>
+            <div class="annytab-spacing-20"></div>
+            <p class="stock-status">@Html.Raw(Item.GetStockAvailability(Item.BundleOfProductsMapping, CurrentCulture).Message)</p>
+            <div class="annytab-spacing-20"></div>
+            <div class="bottom">
+                <div class="left">
+                    <p class="product-price">@Item.GetPrice(1 + (Item.ValueAddedTax.GetValueOrDefault(0M) / 100), 1 - (Item.Discount.GetValueOrDefault(0M) / 100)).ToString("##,0.##", CurrentCulture) SEK / @Item.UnitCode.GetValueOrDefault("st")</p>
+                </div>
+                <div class="right">
+                    @if(Item.Discount.GetValueOrDefault(0M) > 0M) {
+                        <p class="ordinary-price">@Item.GetPrice(1 + (Item.ValueAddedTax.GetValueOrDefault(0M) / 100)).ToString("##,0.##", CurrentCulture) SEK / @Item.UnitCode.GetValueOrDefault("st")</p>
+                    }
+                </div>
+            </div>
+        </li>
+        }
+    </ul>
+</div>
+}
+
+@section Scripts {
+    <script>
+        // Run when all javascript has been loaded
+        window.addEventListener('load', function() { 
+            if(document.querySelector("#variant-data") != null) {
+                updateProduct(); 
+            }
+        }, false);
+    </script>
+}
+
+
+
+

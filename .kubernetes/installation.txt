@@ -1,0 +1,44 @@
+### Build Application
+dotnet watch
+dotnet build
+dotnet publish --configuration Release
+
+### Build Dockerfile (GitHub container)
+docker build -t ghcr.io/annytab/frodling-net-core:latest .
+docker system info
+#cat "C:\DATA\Nodejs-projects\mallar-node-express\.kubernetes\ghcr-password.txt" | docker login ghcr.io -u fredrik-stigsson --password-stdin
+docker push ghcr.io/annytab/frodling-net-core:latest
+
+### Restart Deployment
+kubectl rollout restart deployment frodling-se
+
+### Create a static ip
+gcloud compute addresses create frodling-se-ip --global --ip-version IPV4
+
+### MongoDB
+Create Database: db_frodling_se
+sh.enableSharding("db_frodling_se")
+sh.shardCollection("db_frodling_se.Administrator", { _id : "hashed" })
+sh.shardCollection("db_frodling_se.Category", { _id : "hashed" })
+sh.shardCollection("db_frodling_se.Customer", { _id : "hashed" })
+sh.shardCollection("db_frodling_se.Order", { _id : "hashed" })
+sh.shardCollection("db_frodling_se.Product", { _id : "hashed" })
+
+### Add Administrator
+use db_frodling_se
+db.Administrator.insertOne({"Email": "info@annytab.se","Password": "XXXX","Role": "Administrator"})
+Change password from: fredde
+
+### Add Deployment
+kubectl apply -f "C:\DATA\NetCore-projects\Annytab.Frodling\.kubernetes\deployment.yaml"
+kubectl rollout restart deployment frodling-se
+
+### Add Certificate
+kubectl apply -f "C:\DATA\NetCore-projects\Annytab.Frodling\.kubernetes\certificate.yaml"
+
+### Add Ingress
+kubectl apply -f "C:\DATA\NetCore-projects\Annytab.Frodling\.kubernetes\ingress.yaml"
+
+### Add Indexes
+https://www.frodling.se/admin/databas/index
+

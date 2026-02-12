@@ -1,0 +1,190 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    CustomerModel Customer = ViewBag.Customer;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du skapa en ny kund eller redigera en befintlig.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<div class="nav-tab-wrapper">
+  <button class="nav-tab nav-tab-active" onclick="openTab(event, 'TabGeneral');">Allmänt</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabDeliveryAddress');">Leveransadress</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabInvoiceAddress');">Fakturaadress</button>
+</div>
+
+<div class="annytab-spacing-20"></div>
+
+<form id="inputForm" action="/admin/kund/redigera" method="post" enctype="multipart/form-data">
+    
+    <input type="hidden" name="id" value="@Customer.Id.GetValueOrDefault()" />
+
+    @* General *@
+    <div id="TabGeneral" class="form-tab">
+
+        <p>Här anger du allmänna uppgifter om en kund.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Email" class="label">E-post</label>
+        <input type="email" name="Email" class="input" value="@Customer.Email.GetValueOrDefault()" placeholder="Ange en e-postadress" autofocus
+            required data-error-required="Du måste ange en e-postadress!" data-validation-remote="/admin/kund/validera/epost" 
+            data-error-remote="E-postadressen är upptagen, vänligen välj en annan!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Password" class="label">Lösenord</label>
+        <input type="password" name="Password" class="input" placeholder="Ange ett lösenord (lämna tomt om du vill behålla det gamla)" />
+
+        <div class="annytab-spacing-20"></div>
+        
+        <label for="Password" class="label">Bekräfta lösenord</label>
+        <input type="password" name="ConfirmPassword" class="input" placeholder="Bekräfta lösenord"
+            data-validation-equalto="Password" data-error-equalto="Lösenordet kunde inte bekräftas!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Type" class="label">Kundtyp</label>
+        <select name="Type" class="input">
+            <option value="Company" @(Customer.Type.GetValueOrDefault() is "Company" ? "selected" : "")>Företag</option>
+            <option value="Private Individual" @(Customer.Type.GetValueOrDefault() is "Private Individual" ? "selected" : "")>Privatperson</option>
+            <option value="Public Sector" @(Customer.Type.GetValueOrDefault() is "Public Sector" ? "selected" : "")>Offentlig sektor</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PersonId" class="label">Identitetsnummer</label>
+        <input type="text" name="PersonId" class="input" value="@Customer.PersonId.GetValueOrDefault()" placeholder="Ange ett org.- / personnummer" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="VatNumber" class="label">VAT-nummer</label>
+        <input type="text" name="VatNumber" class="input" value="@Customer.VatNumber.GetValueOrDefault()" placeholder="Ange ett VAT-nummer" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="ContactName" class="label">Kontaktperson</label>
+        <input type="text" name="ContactName" class="input" value="@Customer.ContactName.GetValueOrDefault()" placeholder="Ange en kontaktperson" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PhoneNumber" class="label">Telefonnummer</label>
+        <input type="text" name="PhoneNumber" class="input" value="@Customer.PhoneNumber.GetValueOrDefault()" placeholder="Ange ett telefonnummer" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Newsletter" class="label">Nyhetsbrev</label>
+        <div class="checkbox">
+            <input type="checkbox" name="Newsletter" value="true" @(Customer.Newsletter.GetValueOrDefault(false) is true ? "checked" : "") /> <span>Kryssa i om kunden vill ha nyhetsbrev.</span>
+        </div>
+
+    </div>
+    
+    @* Delivery Address *@
+    <div id="TabDeliveryAddress" class="form-tab" style="display:none;">
+
+        <p>Här kan redigera levaransadressen för en kund.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressName" class="label">Namn</label>
+        <input type="text" name="DeliveryAddressName" class="input" value="@(Customer.DeliveryAddress != null ? Customer.DeliveryAddress.Name.GetValueOrDefault() : "")" placeholder="Ange ett namn" 
+            required data-error-required="Du måste ange ett namn!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressLine1" class="label">Adress</label>
+        <input type="text" name="DeliveryAddressLine1" class="input" value="@(Customer.DeliveryAddress != null ? Customer.DeliveryAddress.Line1.GetValueOrDefault() : "")" placeholder="Ange en adress" 
+            required data-error-required="Du måste ange en adress!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressLine2" class="label">Adress 2</label>
+        <input type="text" name="DeliveryAddressLine2" class="input" value="@(Customer.DeliveryAddress != null ? Customer.DeliveryAddress.Line2.GetValueOrDefault() : "")" placeholder="Ange ytterligare addressinformation" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressPostCode" class="label">Postnummer</label>
+        <input type="text" name="DeliveryAddressPostCode" class="input" value="@(Customer.DeliveryAddress != null ? Customer.DeliveryAddress.PostCode.GetValueOrDefault() : "")" placeholder="Ange ett postnummer" 
+            required data-error-required="Du måste ange ett postnummer!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressCity" class="label">Postort</label>
+        <input type="text" name="DeliveryAddressCity" class="input" value="@(Customer.DeliveryAddress != null ? Customer.DeliveryAddress.City.GetValueOrDefault() : "")" placeholder="Ange en postort (stad)" 
+            required data-error-required="Du måste ange en postort!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressCountryCode" class="label">Land</label>
+        <select name="DeliveryAddressCountryCode" class="input">
+            <option value="SE" @(Customer.DeliveryAddress != null && Customer.DeliveryAddress.CountryCode is "SE" ? "selected" : "")>Sverige</option>
+            <option value="NO" @(Customer.DeliveryAddress != null && Customer.DeliveryAddress.CountryCode is "NO" ? "selected" : "")>Norge</option>
+            <option value="DK" @(Customer.DeliveryAddress != null && Customer.DeliveryAddress.CountryCode is "DK" ? "selected" : "")>Danmark</option>
+        </select>
+
+    </div>
+
+    @* Invoice Address *@
+    <div id="TabInvoiceAddress" class="form-tab" style="display:none;">
+
+        <p>Här kan redigera fakturaadressen för en kund.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressName" class="label">Namn</label>
+        <input type="text" name="InvoiceAddressName" class="input" value="@(Customer.InvoiceAddress != null ? Customer.InvoiceAddress.Name.GetValueOrDefault() : "")" placeholder="Ange ett namn" 
+            required data-error-required="Du måste ange ett namn!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressLine1" class="label">Adress</label>
+        <input type="text" name="InvoiceAddressLine1" class="input" value="@(Customer.InvoiceAddress != null ? Customer.InvoiceAddress.Line1.GetValueOrDefault() : "")" placeholder="Ange en adress" 
+            required data-error-required="Du måste ange en adress!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressLine2" class="label">Adress 2</label>
+        <input type="text" name="InvoiceAddressLine2" class="input" value="@(Customer.InvoiceAddress != null ? Customer.InvoiceAddress.Line2.GetValueOrDefault() : "")" placeholder="Ange ytterligare addressinformation" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressPostCode" class="label">Postnummer</label>
+        <input type="text" name="InvoiceAddressPostCode" class="input" value="@(Customer.InvoiceAddress != null ? Customer.InvoiceAddress.PostCode.GetValueOrDefault() : "")" placeholder="Ange ett postnummer" 
+            required data-error-required="Du måste ange ett postnummer!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressCity" class="label">Postort</label>
+        <input type="text" name="InvoiceAddressCity" class="input" value="@(Customer.InvoiceAddress != null ? Customer.InvoiceAddress.City.GetValueOrDefault() : "")" placeholder="Ange en postort (stad)" 
+            required data-error-required="Du måste ange en postort!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressCountryCode" class="label">Land</label>
+        <select name="InvoiceAddressCountryCode" class="input">
+            <option value="SE" @(Customer.InvoiceAddress != null && Customer.InvoiceAddress.CountryCode is "SE" ? "selected" : "")>Sverige</option>
+            <option value="NO" @(Customer.InvoiceAddress != null && Customer.InvoiceAddress.CountryCode is "NO" ? "selected" : "")>Norge</option>
+            <option value="DK" @(Customer.InvoiceAddress != null && Customer.InvoiceAddress.CountryCode is "DK" ? "selected" : "")>Danmark</option>
+        </select>
+
+    </div>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="submit" class="button btn-disablable" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/kund'" disabled />
+    </div>
+
+</form>

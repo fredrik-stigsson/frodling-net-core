@@ -1,0 +1,124 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ShopOptions ShopOptions = ViewBag.ShopOptions;
+    string Lang = ShopOptions.GeneralOptions!.BackendCulture.GetValueOrDefault("en-US").Split('-')[0];
+    string? CurrentPage = ViewBag.CurrentPage;
+}
+
+<!DOCTYPE html>
+<html lang="@Lang">
+<head>
+
+    @* Title and meta tags *@
+    <base href="@ShopOptions.GeneralOptions!.BaseUrl" />
+    <title>@ViewBag.Title - Frodling.se</title>
+    <meta name="description" content="@ViewBag.MetaDescription" />
+    <meta name="keywords" content="@ViewBag.MetaKeywords" />
+    <link rel="canonical" href="@ViewBag.MetaCanonical" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta charset="utf-8" />
+    <meta name="handheldFriendly" content="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="google" content="notranslate">
+
+    @* Styling *@
+    <link rel="icon" href="/favicon.ico" />
+    <link href="/css/annytab.admin.layout.min.css" rel="preload" as="style" onload="this.rel='stylesheet'" asp-append-version="true" />
+    <link href="/css/annytab.notifier.min.css" rel="preload" as="style" onload="this.rel='stylesheet'" asp-append-version="true"/>
+
+</head>
+<body>
+    
+    <noscript>Din webbläsare har inte aktiverat stöd för JavaScript. JavaScript måste vara aktiverat för att den här hemsidan skall fungera fullt ut.</noscript>
+
+    @* Master container *@
+    <div class="annytab-layout-container">
+
+        @* Background image *@
+        <picture>
+        <source media="(min-width:3201px)" srcset="/img/background-4096x3072.webp" />
+        <source media="(min-width:2049px)" srcset="/img/background-3200x2400.webp" />
+        <source media="(min-width:1153px)" srcset="/img/background-2048x1536.webp" />
+        <source media="(min-width:1025px)" srcset="/img/background-1152x864.webp" />
+        <img loading="lazy" decoding="async" src="/img/background-1024x768.webp" class="background-image" alt="Bakgrundsbild" asp-append-version="true" width="1024" height="768" />
+        </picture>
+
+        @* Skip to content *@
+        <a aria-label="Hoppa till innehåll" class="skip-to-content" href="#main">Hoppa till innehåll</a>
+
+        @* Header *@
+        <header>
+            
+            @* Standard *@
+            <div class="standard-header">
+                <a href="/admin"><img src="/img/frodling-medium-logo.webp" alt="Logotype för Frodling.se" width="430" height="75" asp-append-version="true"/></a>
+            </div>
+
+            @* Mobile *@
+            <div class="mobile-header">
+                <button id="mobile-menu" onclick="toggleMenu(this);" class="menu" aria-haspopup="true" aria-expanded="false" aria-label="Öppna meny"><i class="fa-solid fa-bars"></i></button>
+                <a href="/admin"><img loading="lazy" alt="Logotype frodling.se" src="/img/mobile-logo.webp" width="134" height="42" asp-append-version="true" /></a>
+            </div>
+
+        </header>
+
+        @* Middle content *@
+        <div class="content">
+
+            @* Left column *@
+            <div class="menu">
+
+                @* Menu *@
+                @if (User != null && User.Identity != null && User.Identity.IsAuthenticated) {
+                <nav aria-label="Huvudmeny" >
+                    <ul>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "lobby" ? "active" : "page")"><i class="fa-solid fa-square-poll-vertical fa-fw"></i> <a href="admin" aria-current="@(CurrentPage.GetValueOrDefault() is "lobby" ? "page" : "false")">Lobby</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "installningar" ? "active" : "page")"><i class="fa-solid fa-gear fa-fw"></i> <a href="admin/installningar" aria-current="@(CurrentPage.GetValueOrDefault() is "installningar" ? "page" : "false")">Inställningar</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "administrator" ? "active" : "page")"><i class="fa-solid fa-user-tie fa-fw"></i> <a href="admin/administrator" aria-current="@(CurrentPage.GetValueOrDefault() is "administrator" ? "page" : "false")">Administratörer</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "kategori" ? "active" : "page")"><i class="fa-solid fa-swatchbook fa-fw"></i> <a href="admin/kategori" aria-current="@(CurrentPage.GetValueOrDefault() is "kategori" ? "page" : "false")">Kategorier</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "produkt" ? "active" : "page")"><i class="fa-solid fa-cubes-stacked fa-fw"></i> <a href="admin/produkt" aria-current="@(CurrentPage.GetValueOrDefault() is "produkt" ? "page" : "false")">Produkter</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "kund" ? "active" : "page")"><i class="fa-solid fa-basket-shopping fa-fw"></i> <a href="admin/kund" aria-current="@(CurrentPage.GetValueOrDefault() is "kund" ? "page" : "false")">Kunder</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "order" ? "active" : "page")"><i class="fa-solid fa-receipt fa-fw"></i> <a href="admin/order" aria-current="@(CurrentPage.GetValueOrDefault() is "order" ? "page" : "false")">Ordrar</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "leverantor" ? "active" : "page")"><i class="fa-solid fa-truck-field fa-fw"></i> <a href="admin/leverantor" aria-current="@(CurrentPage.GetValueOrDefault() is "leverantor" ? "page" : "false")">Leverantörer</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "inkopsorder" ? "active" : "page")"><i class="fa-solid fa-truck-ramp-box fa-fw"></i> <a href="admin/inkopsorder" aria-current="@(CurrentPage.GetValueOrDefault() is "inkopsorder" ? "page" : "false")">Inköpsordrar</a></li>
+                        <li class="@(CurrentPage.GetValueOrDefault() is "retur" ? "active" : "page")"><i class="fa-solid fa-truck-fast fa-fw"></i> <a href="admin/retur" aria-current="@(CurrentPage.GetValueOrDefault() is "retur" ? "page" : "false")">Returer</a></li>
+                        <li><i class="fa-solid fa-right-from-bracket fa-fw"></i> <a href="/admin/auth/logout">Logga ut</a></li>
+                    </ul>
+                </nav>
+                }
+                <div class="annytab-spacing-40"></div>
+            </div>
+
+            @* Right column *@
+            <div class="main">
+
+                @* Main content *@
+                <main id="main">
+                    @RenderBody()
+                </main>
+
+            </div>
+
+        </div>
+
+        @* Footer *@
+        <footer>
+            <a href="https://www.annytab.se" target="_blank" rel="publisher noopener noreferrer"><img loading="lazy" src="/img/annytab.webp" alt="A Name Not Yet Taken AB" width="32" height="32" asp-append-version="true" /></a>
+            <span style="display:inline-block;margin-left:10px;">&copy;&nbsp;2021</span>
+        </footer>
+
+    </div>
+
+    @* Scripts *@
+    <script async src="/js/fontawesome/v6.1.1/all.min.js"></script>
+    <script src="/js/annytab/annytab.effects.min.js" asp-append-version="true"></script>
+    <script src="/js/annytab/annytab.notifier.min.js" asp-append-version="true"></script>
+    <script src="/js/annytab/annytab.html5.validation.min.js" asp-append-version="true"></script>
+    <script src="/js/annytab/annytab.admin.default.min.js" asp-append-version="true"></script>
+
+    @* Scripts and styles from child views *@
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

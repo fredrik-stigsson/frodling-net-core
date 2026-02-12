@@ -1,0 +1,16 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<ProductModel> Products = ViewBag.Products;
+}
+
+@if(Products.Count > 0) {
+@foreach(ProductModel Product in Products) {
+<div onclick="addProductItem(event, @Product.ToString());" class="result-row">
+    <span style="width:28%;">@Product.ProductCode.GetValueOrDefault()</span><span style="width:68%;">@Product.Title.GetValueOrDefault()</span>
+</div>
+}
+}
+else {
+    <div onclick="closeProductSearchResult(event);" class="result-row">Hittade inga produkter!</div>
+}
+<div onclick="closeProductSearchResult(event);" class="result-remove"><i class="fa-solid fa-x"></i></div>

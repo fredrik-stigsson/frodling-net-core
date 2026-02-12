@@ -1,0 +1,242 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    @* // Calculate the quantity in the shopping cart
+    Dictionary<string, OrderItemModel>? ShoppingCart = Context!.Session.Get<Dictionary<string, OrderItemModel>>("ShoppingCart");
+    decimal quantity = 0M;
+    if(ShoppingCart != null){
+      foreach(KeyValuePair<string, OrderItemModel> Entry in ShoppingCart) {
+          quantity += Entry.Value.Quantity.GetValueOrDefault(0M);
+        }
+    } *@
+
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ShopOptions ShopOptions = ViewBag.ShopOptions;
+    string Lang = ShopOptions.GeneralOptions!.FrontendCulture.GetValueOrDefault("en-US").Split('-')[0];
+    IList<MenuItemModel> Menu = ViewBag.Menu;
+    decimal? CartQuantity = Context.Session.Get<decimal>("CartQuantity");
+    string? CurrentPage = ViewBag.CurrentPage;
+
+}
+
+@functions {
+
+    // Show a category menu
+    public void ShowMenu(IList<MenuItemModel> items, string current_page, Int32 level) {
+
+        // Make sure that items exists
+        if(items == null || items.Count == 0) {
+          return;
+        }
+
+        // Loop menu items
+        foreach(MenuItemModel item in items) {
+
+          // Make sure that item and parent not is null
+          if(item == null || item.Parent == null) {
+            continue;
+          }
+
+          <li class="@(current_page == "kategori/" + item.Parent.PageName.GetValueOrDefault() ? "active" : "page") @(level == 0 ? "menu" : "item")" id="@item.Parent.Id.GetValueOrDefault()" >
+            @if(level > 1) 
+            { 
+              <i class="fa-solid fa-caret-right fa-fw"></i>
+            }
+            <a href="@("/kategori/" + item.Parent.PageName.GetValueOrDefault())" aria-current="@(current_page == ("kategori/" + item.Parent.PageName.GetValueOrDefault()) ? "page" : "false")">@item.Parent.Title.GetValueOrDefault().ToUpper()</a>
+            @if(level == 0 && item!.Children!.Any()) 
+            { 
+              <i class="fa-solid fa-caret-down fa-fw"></i> 
+            }
+          </li>
+          if (item.Children != null && item.Children.Count > 0) {
+            if(level == 0) {
+            @:<li><ul class="drop-down" data-parent="@item.Parent.Id.GetValueOrDefault()">
+            }
+            else {
+            @:<li><ul class="inset">
+            }
+            ShowMenu(item.Children, current_page, level + 1);
+            @:</ul></li>
+          }
+        } // End of the for loop
+
+    } // End of the ShowMenu method
+}
+
+<!DOCTYPE html>
+<html lang="@Lang" prefix="og: https://ogp.me/ns#">
+<head>
+
+    @* Title and meta tags *@
+    <base href="@ShopOptions.GeneralOptions!.BaseUrl" />
+    <title>@ViewBag.Title - Köp frö från Frodling.se</title>
+    <meta name="description" content="@ViewBag.MetaDescription" />
+    <meta name="keywords" content="@ViewBag.MetaKeywords" />
+    <link rel="canonical" href="@ViewBag.MetaCanonical" />
+    <meta name="robots" content="@ViewBag.MetaRobots" />
+    <meta charset="utf-8" />
+    <meta name="handheldFriendly" content="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <meta name="google" content="notranslate">
+
+    @* Facebook meta tags *@
+    <meta property="og:title" content="@ViewBag.Title" />
+    <meta property="og:description" content="@ViewBag.MetaDescription" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/img/logo-512.webp" />
+    <meta property="og:url" content="@ViewBag.MetaCanonical" />
+    <meta property="og:site_name" content="Frodling.se" />
+
+    @* Styling *@
+    <link rel="icon" href="/favicon.ico" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="/img/logo192.webp" asp-append-version="true" />
+    <link rel="manifest" href="/site.webmanifest" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/annytab.front.layout.min.css" asp-append-version="true" />
+    <link href="/css/fontawesome/all.min.css" rel="preload" as="style" onload="this.rel='stylesheet'" asp-append-version="true" />
+    <link href="/css/annytab.notifier.min.css" rel="preload" as="style" onload="this.rel='stylesheet'" asp-append-version="true"/>
+    <link href="/css/annytab.lightbox.min.css" rel="preload" as="style" onload="this.rel='stylesheet'" asp-append-version="true" />
+
+    @* Google Analytics and Google Ads *@
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-1069953109"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-HXTTV8BFHT');
+      gtag('config', 'AW-1069953109');
+    </script>
+
+</head>
+<body>
+
+    @* No JavaScript *@
+    <noscript>Din webbläsare har inte aktiverat stöd för JavaScript. JavaScript måste vara aktiverat för att den här hemsidan skall fungera fullt ut.</noscript>
+
+    @* Background image *@
+    <picture>
+      <source media="(min-width:4096px)" srcset="/img/background-4096x3072.webp" />
+      <source media="(min-width:3200px)" srcset="/img/background-3200x2400.webp" />
+      <source media="(min-width:2048px)" srcset="/img/background-2048x1536.webp" />
+      <source media="(min-width:1152px)" srcset="/img/background-1152x864.webp" />
+      <img loading="lazy" decoding="async" src="/img/background-1024x768.webp" class="background-image" alt="Bakgrundsbild" asp-append-version="true" width="1024" height="768" />
+    </picture>
+
+    @* Skip to content *@
+    <a aria-label="Hoppa till innehåll" class="skip-to-content" href="#main">Hoppa till innehåll</a>
+
+    @* Master container *@
+    <div class="annytab-layout-container">
+    
+      @* Header *@
+      <header>
+
+        @* Standard Header *@
+        <div class="standard">
+          <a href="/"><img src="/img/frodling-medium-logo.webp" alt="Logotype för Frodling.se" width="430" height="75" asp-append-version="true"/></a>
+        </div>
+
+        @* Mobile Header *@
+        <div class="mobile">
+          <button onClick="toggleMenu(this);" class="menu" aria-haspopup="true" aria-expanded="false" aria-label="Öppna meny"><i class="fa-solid fa-bars"></i></button>
+          <button onClick="toggleSearch(this);" class="search" aria-haspopup="true" aria-expanded="false" aria-label="Öppna sökformulär"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <a href="/"><img alt="Logotype för Frodling.se" src="/img/mobile-logo.webp" width="160" height="42" asp-append-version="true" /></a>
+        </div>
+
+        @* Shopping Cart *@
+        <a href="/kassa" class="cart"><i class="fa-solid fa-cart-shopping"></i><div class="quantity">@CartQuantity.GetValueOrDefault(0M)</div></a>
+
+      </header>
+
+      @* Search form *@
+      <form class="search" action="/sok" method="post" enctype="application/x-www-form-urlencoded" title="Skriv och tryck på Enter för att söka." aria-label="Sök">
+          <input type="text" name="kw" value="@System.Web.HttpUtility.UrlDecode(ViewBag.Keywords)" placeholder="Sök" aria-label="Sök på hemsidan" />
+          <button type="submit" value="" aria-label="Sök på hemsidan"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </form>
+
+      @* Menu *@
+      <nav class="main-menu" aria-label="Huvudmeny">
+        <ul>
+          @{ShowMenu(Menu, CurrentPage.GetValueOrDefault(), 0);}
+        </ul>
+      </nav>
+
+      @* Main Content *@
+      <main id="main">
+          @RenderBody()
+      </main>
+
+      @* Footer *@
+      <footer>
+          <div class="menu">
+            <div class="col-20">
+              <h2>INFORMATION</h2>
+              <nav>
+                <ul>
+                  <li><i class="fa-solid fa-house fa-fw"></i> <a href="/" aria-current="@(CurrentPage.GetValueOrDefault() == "startsidan" ? "page" : "false")">STARTSIDAN</a></li>
+                  <li><i class="fa-solid fa-lightbulb fa-fw"></i> <a href="/om-oss" aria-current="@(CurrentPage.GetValueOrDefault() == "om-oss" ? "page" : "false")">OM OSS</a></li>
+                  <li><i class="fa-solid fa-shield fa-fw"></i> <a href="/integritetspolicy" aria-current="@(CurrentPage.GetValueOrDefault() is "integritetspolicy" ? "page" : "false")">INTEGRITETSPOLICY</a></li>
+                  <li><i class="fa-solid fa-section fa-fw"></i> <a href="/kopvillkor" aria-current="@(CurrentPage.GetValueOrDefault() == "kopvillkor" ? "page" : "false")">KÖPVILLKOR</a></li>
+                </ul>
+              </nav>
+            </div>
+            <div class="col-20">
+              <h2>KUNDSERVICE</h2>
+              <nav>
+                <ul>
+                  <li><i class="fa-solid fa-envelope fa-fw"></i> <a href="/kontakta-oss" aria-current="@(CurrentPage.GetValueOrDefault() == "kontakta-oss" ? "page" : "false")">KONTAKTA OSS</a></li>
+                  <li><i class="fa-solid fa-truck-fast fa-fw"></i> <a href="/retur" aria-current="@(CurrentPage.GetValueOrDefault() == "retur" ? "page" : "false")">RETURBEGÄRAN</a></li>
+                  <li><i class="fa-brands fa-facebook fa-fw"></i> <a href="https://www.facebook.com/frodling.se/" target="_blank">HITTA OSS PÅ FACEBOOK</a></li>
+                  <li><i class="fa-brands fa-instagram fa-fw"></i> <a href="https://www.instagram.com/frodling.se/" target="_blank">HITTA OSS PÅ INSTAGRAM</a></li>
+                  <li><i class="fa-brands fa-youtube fa-fw"></i> <a href="https://www.youtube.com/@@frodling" target="_blank">HITTA OSS PÅ YOUTUBE</a></li>
+                </ul>
+              </nav>
+            </div>
+            <div class="col-20">
+              <h2>MITT KONTO</h2>
+              <nav>
+                <ul>
+                  @if (User != null && User.Identity != null && User.Identity.IsAuthenticated) {
+                    <li><i class="fa-solid fa-square-poll-vertical fa-fw"></i> <a href="/kund" aria-current="@(CurrentPage.GetValueOrDefault() == "kund" ? "page" : "false")">LOBBY</a></li>
+                    <li><i class="fa-solid fa-address-card fa-fw"></i> <a href="/kund/redigera" aria-current="@(CurrentPage.GetValueOrDefault() == "kund/redigera" ? "page" : "false")">KUNDUPPGIFTER</a></li>
+                    <li><i class="fa-solid fa-list fa-fw"></i> <a href="/kund/order" aria-current="@(CurrentPage.GetValueOrDefault() == "kund/order" ? "page" : "false")">ORDERHISTORIK</a></li>
+                    <li><i class="fa-solid fa-lock fa-fw"></i> <a href="/kund/utloggning" aria-current="@(CurrentPage.GetValueOrDefault() == "kund/utloggning" ? "page" : "false")">LOGGA UT</a></li>
+                  }
+                  else {
+                    <li><i class="fa-solid fa-unlock fa-fw"></i> <a href="/kund/inloggning" aria-current="@(CurrentPage.GetValueOrDefault() == "kund/inloggning" ? "page" : "false")">LOGGA IN</a></li>
+                  }
+                </ul>
+              </nav>
+            </div>
+          </div>
+          <hr style="border: 2px solid #59CC5D;" />
+          <a href="https://www.annytab.se" target="_blank" rel="publisher noopener noreferrer"><img loading="lazy" src="/img/annytab.webp" alt="A Name Not Yet Taken AB" width="32" height="32" /></a>
+          <div style="display:inline-block;margin-left:5px;font-size:20px">
+            &copy;&nbsp;2021, 
+            <a href="#" onclick="window.__tcfapi('displayConsentUi', 2, function() {} );return false;">Integritet</a>
+          </div>
+      </footer>
+
+    </div>
+
+    <!-- Messenger Chat Plugin -->
+    <div id="fb-fake-chat" onclick="loadMessengerChat();">
+      <svg width="24" height="24" viewBox="0 0 36 36"><path fill="white" d="M1 17.99C1 8.51488 8.42339 1.5 18 1.5C27.5766 1.5 35 8.51488 35 17.99C35 27.4651 27.5766 34.48 18 34.48C16.2799 34.48 14.6296 34.2528 13.079 33.8264C12.7776 33.7435 12.4571 33.767 12.171 33.8933L8.79679 35.3828C7.91415 35.7724 6.91779 35.1446 6.88821 34.1803L6.79564 31.156C6.78425 30.7836 6.61663 30.4352 6.33893 30.1868C3.03116 27.2287 1 22.9461 1 17.99ZM12.7854 14.8897L7.79161 22.8124C7.31238 23.5727 8.24695 24.4295 8.96291 23.8862L14.327 19.8152C14.6899 19.5398 15.1913 19.5384 15.5557 19.8116L19.5276 22.7905C20.7193 23.6845 22.4204 23.3706 23.2148 22.1103L28.2085 14.1875C28.6877 13.4272 27.7531 12.5704 27.0371 13.1137L21.673 17.1847C21.3102 17.4601 20.8088 17.4616 20.4444 17.1882L16.4726 14.2094C15.2807 13.3155 13.5797 13.6293 12.7854 14.8897Z"></path></svg>
+    </div>
+    <div id="fb-root"></div>
+    <div id="fb-customer-chat" class="fb-customerchat"></div>
+
+    @* Scripts *@
+    <script async src="/js/annytab/quantcast.min.js" asp-append-version="true"></script>
+    @* <script async src="https://www.googletagmanager.com/gtag/js?id=G-HXTTV8BFHT"></script> *@
+    @* <script async src="/js/fontawesome/v6.1.1/all.min.js" asp-append-version="true"></script> *@
+    <script async src="/js/annytab/annytab.effects.min.js" asp-append-version="true"></script>
+    <script async src="/js/annytab/annytab.notifier.min.js" asp-append-version="true"></script>
+    <script async src="/js/annytab/annytab.html5.validation.min.js" asp-append-version="true"></script>
+    <script async src="/js/annytab/annytab.lightbox.min.js" asp-append-version="true"></script>
+    <script async src="/js/annytab/annytab.front.default.min.js" asp-append-version="true"></script>
+
+    @* Scripts and styles from child views *@
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

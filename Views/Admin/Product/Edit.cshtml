@@ -1,0 +1,468 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ProductModel Product = ViewBag.Product;
+    IList<MenuItemModel> Categories = ViewBag.Categories;
+    IList<SupplierModel> Suppliers = ViewBag.Suppliers;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@functions {
+
+    // Show checkboxes for categories in a form
+    public void ShowCategoryCheckboxes(IList<MenuItemModel> items, IList<string> CategoryId, Int32 level) {
+
+        @foreach(MenuItemModel item in items) {
+            //level = @item!.Parent!.ParentCategoryId! == null ? 0 : level;
+            <div class="checkbox small" style="padding-left:@(level*10)px;">
+                <input type="checkbox" name="CategoryId" value="@item!.Parent!.Id" @(CategoryId != null && CategoryId.IndexOf(item!.Parent!.Id!) > -1 ? "checked" : "") />
+                <span>@item.Parent.Title</span>
+            </div>
+            @if (item!.Children!.Any()) {
+                ShowCategoryCheckboxes(item!.Children!, CategoryId!, level + 1);
+            }
+        }
+
+    } // End of the ShowCategoryCheckboxes method
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du skapa en ny produkt eller redigera en befintlig.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<div class="nav-tab-wrapper">
+  <button class="nav-tab nav-tab-active" onclick="openTab(event, 'TabGeneral');">Allmänt</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabData');">Data</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabBindings');">Bindningar</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabOptions');">Alternativ</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabImages');">Bilder</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabVariants');">Varianter</button>
+</div>
+
+<div class="annytab-spacing-20"></div>
+
+<form id="inputForm" action="/admin/produkt/redigera" method="post" enctype="multipart/form-data">
+    
+    <input type="hidden" name="id" value="@Product.Id.GetValueOrDefault()" />
+
+    @* General *@
+    <div id="TabGeneral" class="form-tab">
+
+        <p>Här anger du de uppgifter som krävs för att skapa en produkt.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Title" class="label">Titel</label>
+        <input type="text" name="Title" class="input" value="@Product.Title.GetValueOrDefault()" placeholder="Ange en titel"
+            required data-error-required="Du måste ange en titel!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Body" class="label">Beskrivning</label>
+        <textarea name="Body" class="input" placeholder="Ange en beskrivning"
+            required data-error-required="Du måste ange en beskrivning!">@Product.Body.GetValueOrDefault()</textarea>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="MetaDescription" class="label">Metabeskrivning</label>
+        <textarea name="MetaDescription" class="input" placeholder="Ange en metabeskrivning"
+            required data-error-required="Du måste ange en metabeskrivning!">@Product.MetaDescription.GetValueOrDefault()</textarea>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="MetaKeywords" class="label">Nyckelord</label>
+        <input type="text" name="MetaKeywords" class="annytab-tag-input" value="@Product.MetaKeywords.GetValueOrDefault()" onload="annytab.tags.input.create(this);" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Brand" class="label">Varumärke</label>
+        <input type="text" name="Brand" class="input" value="@Product.Brand.GetValueOrDefault()" placeholder="Ange ett varumärke" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PageName" class="label">Sidnamn</label>
+        <input type="text" name="PageName" class="input" value="@Product.PageName.GetValueOrDefault()" placeholder="Ange ett sidnamn"
+            required data-error-required="Du måste ange ett sidnamn!" data-validation-remote="/admin/produkt/validera/sidnamn" 
+            data-error-remote="Sidnamnet är upptaget, vänligen välj ett annat!" 
+            pattern="^[a-zA-Z0-9_-]+$" data-error-pattern="Sidnamnet innehåller ogiltiga tecken!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="GoogleProductType" class="label">Produkttyp (Google Shopping)</label>
+        <input type="text" name="GoogleProductType" class="input" value="@Product.GoogleProductType.GetValueOrDefault()" placeholder="Ange en produkttyp" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Featured" class="label">Utvald</label>
+        <div class="checkbox">
+            <input type="checkbox" name="Featured" value="true" @(Product.Featured.GetValueOrDefault(false) is true ? "checked" : "") /> <span>Kryssa i om du vill visa produkten på startsidan.</span>
+        </div>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="NotGoogleShopping" class="label">Ej Google Shopping</label>
+        <div class="checkbox">
+            <input type="checkbox" name="NotGoogleShopping" value="true" @(Product.NotGoogleShopping.GetValueOrDefault(false) is true ? "checked" : "") /> <span>Kryssa i om du inte vill att produkten skall vara med i Google Shopping.</span>
+        </div>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Inactive" class="label">Inaktiv</label>
+        <div class="checkbox">
+            <input type="checkbox" name="Inactive" value="true" @(Product.Inactive.GetValueOrDefault(false) is true ? "checked" : "") /> <span>Kryssa i om du inte vill visa denna produkt på hemsidan.</span>
+        </div>
+
+    </div>
+
+    @* Data *@
+    <div id="TabData" class="form-tab" style="display:none;">
+
+        <p>Här anger du viktig data för en produkt.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="ProductCode" class="label">Artikelnummer</label>
+        <input type="text" name="ProductCode" class="input" value="@Product.ProductCode.GetValueOrDefault()" placeholder="Ange ett artikelnummer"
+            required data-error-required="Du måste ange artikelnummer!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="UnitCode" class="label">Enhet</label>
+        <input type="text" name="UnitCode" class="input" value="@Product.UnitCode.GetValueOrDefault()" placeholder="Ange en enhet (Ex. st, tim, h, kg, m)" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Condition" class="label">Skick</label>
+        <select name="Condition" class="input">
+            <option value="New" @(Product.Condition.GetValueOrDefault() is "New" ? "selected" : "")>Ny</option>
+            <option value="Refurbished" @(Product.Condition.GetValueOrDefault() is "Refurbished" ? "selected" : "")>Restaurerad</option>
+            <option value="Used" @(Product.Condition.GetValueOrDefault() is "Used" ? "selected" : "")>Begagnad</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Discount" class="label">Rabatt %</label>
+        <input type="number" name="Discount" class="input" value="@Product.Discount.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" placeholder="Ange rabatt i procent (%)" min="0" max="100" step="any" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="ValueAddedTax" class="label">Moms %</label>
+        <input type="number" name="ValueAddedTax" class="input" value="@Product.ValueAddedTax.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" placeholder="Ange momssats i procent (%)" min="0" max="100" step="any" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierId" class="label">Leverantör</label>
+        <select name="SupplierId" class="input">
+            <option value="" @(Product.SupplierId.GetValueOrDefault() is null ? "selected" : "")>--- Inget val ---</option>
+            @if(Suppliers != null) {
+            @foreach(SupplierModel Supplier in Suppliers) {
+            <option value="@Supplier.Id.GetValueOrDefault()" @(Supplier.Id.GetValueOrDefault() == Product.SupplierId.GetValueOrDefault() ? "selected" : "")>@Supplier.Name.GetValueOrDefault("Ej angivet")</option>
+            }
+            }
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="OutOfStockStatus" class="label">Status vid slut i lager</label>
+        <select name="OutOfStockStatus" class="input" placeholder="Ange en status vid slut i lager">
+            <option value="Out Of Stock" @(Product.OutOfStockStatus.GetValueOrDefault() is "Out Of Stock" ? "selected" : "")>Ej i lager</option>
+            <option value="In Stock" @(Product.OutOfStockStatus.GetValueOrDefault() is "In Stock" ? "selected" : "")>I lager</option>
+            <option value="2 - 3 Days" @(Product.OutOfStockStatus.GetValueOrDefault() is "2 - 3 Days" ? "selected" : "")>2 till 3 dagar</option>
+            <option value="Made To Order" @(Product.OutOfStockStatus.GetValueOrDefault() is "Made To Order" ? "selected" : "")>Beställningsvara</option>
+            <option value="Pre-Order" @(Product.OutOfStockStatus.GetValueOrDefault() is "Pre-Order" ? "selected" : "")>Förhandsbeställning</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PurchaseOrderPoint" class="label">Beställningspunkt</label>
+        <input type="number" name="PurchaseOrderPoint" class="input" value="@Product.PurchaseOrderPoint.GetValueOrDefault(0M)" placeholder="Ange en beställningspunkt" step="any" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PurchaseQuantity" class="label">Inköpskvantitet</label>
+        <input type="number" name="PurchaseQuantity" class="input" value="@Product.PurchaseQuantity.GetValueOrDefault(0M)" placeholder="Ange en inköpskvantitet" step="any" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FreightType" class="label">Frakttyp</label>
+        <select name="FreightType" class="input">
+            <option value="0" @(Product.FreightType.GetValueOrDefault(0) == 0 ? "selected" : "")>Brev</option>
+            <option value="1"  @(Product.FreightType.GetValueOrDefault(0) == 1 ? "selected" : "")>Paket</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Location" class="label">Lagerplats</label>
+        <input type="text" name="Location" class="input" value="@Product.Location.GetValueOrDefault()" placeholder="Ange en lagerplats" />
+
+    </div>
+
+    @* Bindings *@
+    <div id="TabBindings" class="form-tab" style="display:none">
+        
+        <p>Här anger du bindningar för en produkt.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="AffiliateLink" class="label">Affiliate länk</label>
+        <input type="text" name="AffiliateLink" class="input" value="@Product.AffiliateLink.GetValueOrDefault()" placeholder="Ange en affiliate länk (lämna tomt om ej aktuellt)" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="CategoryId" class="label">Kategorier</label>
+        <fieldset>
+            @{ShowCategoryCheckboxes(Categories, Product.CategoryId!, 0);}
+        </fieldset>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="BundleOfProducts" class="label">Paket av ingående produkter</label>
+        <div class="product-items bundle">
+        @if(Product.BundleOfProducts != null) {
+            @foreach(ProductItemModel item in Product.BundleOfProducts) {
+            <div class="row">
+                <input type="hidden" name="BundleItemProductId" class="id" value="@item.ProductId.GetValueOrDefault()" />
+                <input type="text" name="BundleProductSearch" class="input-product-item search" placeholder="Sök produkt" value="@item.ProductCode.GetValueOrDefault()" oninput="findProducts(event);" />
+                <div class="product-search-result"></div>
+                <input type="text" name="BundleItemProductName" class="input-product-item title" placeholder="Titel" value="@item.ProductName.GetValueOrDefault()" readonly />
+                <input type="number" name="BundleItemQuantity" class="input-product-item quanity" placeholder="Antal" value="@item.Quantity.GetValueOrDefault(0M)" step="any" />
+                <input type="number" name="BundleItemUnitPrice" class="input-product-item price" placeholder="Pris" value="@item.UnitPrice.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" readonly />
+                <button onclick="addProductItemRow(event, 'Bundle');" class="add" title="Lägg till rad"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="removeProductItemRow(event);" class="remove" title="Radera rad"><i class="fa-solid fa-x"></i></button>
+            </div>
+            }  
+        }
+            <div class="row">
+                <input type="hidden" name="BundleItemProductId" class="id" value="" />
+                <input type="text" name="BundleProductSearch" class="input-product-item search" placeholder="Sök produkt" value="" oninput="findProducts(event);" />
+                <div class="product-search-result"></div>
+                <input type="text" name="BundleItemProductName" class="input-product-item title" placeholder="Titel" value="" readonly />
+                <input type="number" name="BundleItemQuantity" class="input-product-item quantity" placeholder="Antal" value="" step="any" />
+                <input type="number" name="BundleItemUnitPrice" class="input-product-item price" placeholder="Pris" value="" readonly />
+                <button onclick="addProductItemRow(event, 'Bundle');" class="add" title="Lägg till rad"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="removeProductItemRow(event);" class="remove" title="Radera rad"><i class="fa-solid fa-x"></i></button>
+            </div>
+        </div>
+        <button onclick="addProductItemRow(event, 'Bundle');" class="button" title="Lägg till rad">Lägg till rad</button>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="AccessoryProducts" class="label">Tillbehör</label>
+        <div class="product-items accessory">
+        @if(Product.AccessoryProducts != null) {
+            @foreach(ProductItemModel item in Product.AccessoryProducts) {
+            <div class="row">
+                <input type="hidden" name="AccessoryItemProductId" class="id" value="@item.ProductId.GetValueOrDefault()" />
+                <input type="text" name="AccessoryProductSearch" class="input-product-item search" placeholder="Sök produkt" value="@item.ProductCode.GetValueOrDefault()" oninput="findProducts(event);" />
+                <div class="product-search-result"></div>
+                <input type="text" name="AccessoryItemProductName" class="input-product-item title" placeholder="Titel" value="@item.ProductName.GetValueOrDefault()" readonly />
+                <input type="number" name="AccessoryItemQuantity" class="input-product-item quanity" placeholder="Antal" value="@item.Quantity.GetValueOrDefault(0M)" step="any" />
+                <input type="number" name="AccessoryItemUnitPrice" class="input-product-item price" placeholder="Pris" value="@item.UnitPrice.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" readonly />
+                <button onclick="addProductItemRow(event, 'Accessory');" class="add" title="Lägg till rad"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="removeProductItemRow(event);" class="remove" title="Radera rad"><i class="fa-solid fa-x"></i></button>
+            </div>
+            }
+            
+        }
+            <div class="row">
+                <input type="hidden" name="AccessoryItemProductId" class="id" value="" />
+                <input type="text" name="AccessoryProductSearch" class="input-product-item search" placeholder="Sök produkt" value="" oninput="findProducts(event);" />
+                <div class="product-search-result"></div>
+                <input type="text" name="AccessoryItemProductName" class="input-product-item title" placeholder="Titel" value="" readonly />
+                <input type="number" name="AccessoryItemQuantity" class="input-product-item quantity" placeholder="Antal" value="" step="any" />
+                <input type="number" name="AccessoryItemUnitPrice" class="input-product-item price" placeholder="Pris" value="" readonly />
+                <button onclick="addProductItemRow(event, 'Accessory');" class="add" title="Lägg till rad"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="removeProductItemRow(event);" class="remove" title="Radera rad"><i class="fa-solid fa-x"></i></button>
+            </div>
+        </div>
+        <button onclick="addProductItemRow(event, 'Accessory');" class="button" title="Lägg till rad">Lägg till rad</button>
+
+    </div>
+
+    @* Options *@
+    <div id="TabOptions" class="form-tab" style="display:none;">
+
+        <p>Här kan lägga till alternativ för en produkt eller redigera befintliga alternativ för produkten.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <div class="option-group">
+            <div class="row">
+                <input id="input-add-option-group" type="text" class="input-group-name" value="" />
+                <button onclick="addOptionGroup(event);" class="add" title="Lägg till alternativgrupp"><i class="fa-solid fa-plus"></i></button>
+            </div>
+        </div>
+        
+        @* Placeholder for option groups *@
+        <div id="option-groups">
+
+        @if(Product.Options != null) {
+            @foreach(KeyValuePair<string, List<OptionModel>> entry in Product.Options) {
+                <div class="annytab-spacing-20"></div>
+                <div class="option-group">
+                    <div class="row">
+                        <input type="text" class="input-name" placeholder="Gruppnamn" value="@entry.Key.GetValueOrDefault()" onchange="updateOptionGroupName(event);" />
+                        <button onclick="addOption(event);" class="add" title="Lägg till alternativ"><i class="fa-solid fa-plus"></i></button>
+                        <button onclick="removeOptionGroup(event);" class="remove" title="Radera tillvalsgrupp"><i class="fa-solid fa-x"></i></button>
+                    </div>
+                @foreach(OptionModel item in entry.Value) {
+                    <div class="row">
+                        <input type="hidden" name="OptionGroupName" value="@entry.Key.GetValueOrDefault()" />
+                        <input type="text" name="OptionTitle" class="input-option" placeholder="Titel" value="@item.Title.GetValueOrDefault()" />
+                        <input type="text" name="OptionProductCodeSuffix" class="input-option" placeholder="Tillägg artikelnummer" value="@item.ProductCodeSuffix.GetValueOrDefault()" data-validation-unique="Produktsuffix måste vara unika inom gruppen." />
+                        <button onclick="addOption(event);" class="add" title="Lägg till alternativ"><i class="fa-solid fa-plus"></i></button>
+                        <button onclick="removeOption(event);" class="remove"><i class="fa-solid fa-x"></i></button>
+                    </div>
+                }
+                </div>
+            }
+        }
+        </div>
+
+    </div>
+
+    @* Images *@
+    <div id="TabImages" class="form-tab" style="display:none;">
+
+        <p>Här kan du lägga till bilder samt ta bort bilder för en produkt.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Main image *@
+        <label for="MainImage" class="label">Huvudbild, 1:1, 10 mib [webp|jpg|jpeg|png|gif]</label>
+        <input name="MainImage" type="file" class="input" 
+            data-image-preview-container="img0" data-error-file="Bild får maximalt vara 10 mib och måste ha något av följande format: webp|jpg|jpeg|png|gif." 
+            data-validation-file="10485760" accept=".webp,.jpg,.jpeg,.png,.gif" onchange="previewImages(this);" />
+        <div id="img0">
+        @if(Product.MainImage != null) {
+            <div class="preview">
+                <img id="@Product.MainImage.GetValueOrDefault()" src="/upload/product/@Product.MainImage.GetValueOrDefault()" alt="Huvudbild" class="image" />
+                <div onclick="deleteImage('@Product.MainImage.GetValueOrDefault()');" class="remove"><i class="fa-solid fa-x"></i></div>
+            </div>
+        }
+        </div>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Additional images *@
+        <label for="AdditionalImages" class="label">Ytterligare bilder, 1:1, 10 mib [webp|jpg|jpeg|png|gif]</label>
+        <input name="AdditionalImages" type="file" class="input" 
+            data-image-preview-container="img1" data-error-file="Varje bild får maximalt vara 10 mib och måste ha något av följande format: webp|jpg|jpeg|png|gif" 
+            data-validation-file="10485760" accept=".webp,.jpg,.jpeg,.png,.gif" multiple onchange="previewImages(this);" />
+        <div id="img1">
+        @if(Product.AdditionalImages != null) {
+            foreach(string name in Product.AdditionalImages) {
+                <div class="preview">
+                    <img id="@name.GetValueOrDefault()" src="/upload/product/@name.GetValueOrDefault()" alt="Ytterligare bild" class="image" />
+                    <div onclick="deleteImage('@name.GetValueOrDefault()');" class="remove"><i class="fa-solid fa-x"></i></div>
+                </div>  
+            }
+        }
+        </div>
+
+    </div>
+
+    @* Variants *@
+    <div id="TabVariants" class="form-tab" style="display:none;">
+
+        <p>Här anger du information för alla varianter av denna produkt. Du kan ange tillverkarens artikelnummer, enhetspris , antal i lager, ett unikt gtin och välja 
+            en variantbild bland de ytterligare bilder som har laddats upp för produkten.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        @if(Product.VariantData != null && Product.VariantData.Count > 0) {
+
+            <div class="variant-data">
+                @foreach(KeyValuePair<string, ProductVariantModel> Entry in Product.VariantData) {
+                @if(Entry.Value.Options != null && Entry.Value.Options.Count > 0) {
+                    string title = "";
+                    @foreach (KeyValuePair<string, string> option in Entry.Value.Options){
+                        title += option.Key + ":" + option.Value + ", ";
+                    }
+                    title = title.Substring(0, title.Length - 2);
+                    <h2>@title</h2>
+                }
+                else {
+                    <h2>@Entry.Key.GetValueOrDefault()</h2>
+                }
+                
+                <img loading="lazy" class="preview" src="/upload/product/@(Entry.Value.Image.GetValueOrDefault(Product.MainImage.GetValueOrDefault()))" alt="@Entry.Key.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" />
+                
+                <div class="row">
+                    <input type="hidden" name="VariantOptions" class="input" value='@Json.Serialize(Entry.Value.Options)' readonly />
+                    <input type="text" name="VariantProductCode" class="input" value="@Entry.Key.GetValueOrDefault()" title="Artikelnummer" readonly/>
+                    <input type="text" name="VariantManufacturerCode" class="input" value="@Entry.Value.ManufacturerCode" title="MPN" placeholder="MPN" />
+                    <input type="text" name="VariantGtin" class="input" value="@Entry.Value.Gtin" title="Gtin" placeholder="Gtin" />
+                    <input type="number" name="VariantUnitPrice" class="input" value="@Entry.Value.UnitPrice" title="Enhetspris" placeholder="Enhetspris" step="any" />
+                    <input type="number" name="VariantPurchasePrice" class="input" value="@Entry.Value.PurchasePrice" title="Inköpspris" placeholder="Inköpspris" step="any" />
+                    <input type="number" name="VariantWeightInGram" class="input" value="@Entry.Value.WeightInGram" title="Vikt i gram" placeholder="Vikt i gram" step="1" />
+                    <input type="number" name="VariantQuantityInStock" class="input" value="@Entry.Value.QuantityInStock" title="Antal i lager" placeholder="Antal i lager" step="1" />
+                    
+                    <ul class="select-menu input" onclick="toogleSelectMenu(event);">
+                        <li><input type="text" name="VariantImage" value="@(string.IsNullOrEmpty(Entry.Value.Image) ? "Välj bild" : Entry.Value.Image.GetValueOrDefault())" /> <i class="fa-solid fa-angle-down fa-fw"></i></li>
+                        <ul class="dropdown">
+                            @if(Product.AdditionalImages != null && Product.AdditionalImages.Count > 0) {
+                                @foreach(string img in Product.AdditionalImages) {
+                                <li onclick="selectImage(event, '@img');">
+                                    <img src="/upload/product/@img" alt="@img" /> <span>@img</span>
+                                </li>
+                                }
+                            }
+                            
+                        </ul>           
+                    </ul>    
+                </div>
+                <div class="annytab-spacing-20"></div>
+                }
+            </div>
+        }
+        else {
+            <i>Hittar inga varianter, spara produkten först.</i>
+        }
+
+    </div>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="button" class="button btn-disablable" onclick="submitForm('/admin/produkt/redigera');" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/produkt'" disabled />
+    </div>
+
+</form>
+
+@section Scripts {
+    <script async src="/js/annytab/annytab.tags.input.min.js" asp-append-version="true"></script>
+    <script>
+
+        // Run when all javascript has been loaded
+        window.addEventListener('load', function() { 
+
+            // Get all tag input fields
+            var tagInput = document.querySelectorAll('.annytab-tag-input');
+
+            // Loop tag inputs
+            for(var i = 0; i < tagInput.length; i++) {
+                annytab.tagInput.init(tagInput[i]);
+            }
+
+        }, false);
+
+        // Select an image on click
+        function selectImage (event, img) {
+
+            let input = event.target.closest('.select-menu').querySelector('input[name="VariantImage"]');
+            input.value = img;
+
+        } // End of the selectImage method
+
+    </script>
+}

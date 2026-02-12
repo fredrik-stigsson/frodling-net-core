@@ -1,0 +1,71 @@
+﻿@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<CategoryModel> Categories = ViewBag.Categories;
+    IList<ProductModel> Featured = ViewBag.Featured;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+@* Title and Body *@
+<div class="block">
+    <h1>@ViewBag.Title</h1>
+    <p>@ViewBag.Body</p>
+</div>
+
+@* Categories *@
+@if(Categories != null && Categories.Count > 0) {
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-list fa-fw"></i> Huvudkategorier</h2>
+    <div class="annytab-spacing-20"></div>
+    <ul class="items">
+        @foreach (CategoryModel Item in Categories) {
+        <li>
+            <a href="/kategori/@Item.PageName.GetValueOrDefault()">
+                <img src="/upload/category/@Item.MainImage.GetValueOrDefault()" alt="@Item.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371">
+            </a>
+            <a href="/kategori/@Item.PageName.GetValueOrDefault()"><h3>@Item.Title.GetValueOrDefault().ToUpper()</h3></a>
+            <div class="annytab-spacing-20"></div>
+            <p>@Item.MetaDescription.GetValueOrDefault()</p>
+        </li>
+        }
+    </ul>
+</div>
+}
+
+@* Featured products *@
+@if(Featured != null && Featured.Count > 0) {
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-list fa-fw"></i> Utvalda produkter</h2>
+    <div class="annytab-spacing-20"></div>
+    <ul class="items">
+        @foreach (ProductModel Item in Featured) {
+        <li>
+            <a href="/produkt/@Item.PageName.GetValueOrDefault()">
+                <img loading="lazy" src="/upload/product/@Item.MainImage.GetValueOrDefault()" alt="@Item.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" width="371" height="371" />
+            </a>
+            <a href="/produkt/@Item.PageName.GetValueOrDefault()"><h3>@Item.Title.GetValueOrDefault().ToUpper()</h3></a>
+            <div class="annytab-spacing-20"></div>
+            <p>@Item.MetaDescription.GetValueOrDefault()</p>
+            <div class="annytab-spacing-20"></div>
+            <p class="stock-status">@Html.Raw(Item.GetStockAvailability(Item.BundleOfProductsMapping, CurrentCulture).Message.GetValueOrDefault())</p>
+            <div class="annytab-spacing-20"></div>
+            <div class="bottom">
+                <div class="left">
+                    <p class="product-price">@Item.GetPrice(1 + (Item.ValueAddedTax.GetValueOrDefault(0M) / 100), 1 - (Item.Discount.GetValueOrDefault(0M) / 100)).ToString("##,0.##", CurrentCulture) SEK / @(Item.UnitCode.GetValueOrDefault("st"))</p>
+                </div>
+                <div class="right">
+                    @if(Item.Discount.GetValueOrDefault(0M) > 0M) {
+                        <p class="ordinary-price">(@Item.GetPrice(1 + (Item.ValueAddedTax.GetValueOrDefault(0M) / 100)).ToString("##,0.##", CurrentCulture) SEK / @(Item.UnitCode.GetValueOrDefault("st")))</p>
+                    }
+                </div>
+            </div>
+        </li>
+        }
+    </ul>
+</div>
+}
+

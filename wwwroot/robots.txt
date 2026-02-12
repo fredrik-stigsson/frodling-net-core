@@ -1,0 +1,8 @@
+﻿User-Agent: *
+Disallow: /*.xls$
+Disallow: /*.doc$
+Disallow: /*.xlsx$
+Disallow: /*.zip$
+Disallow: /*.docx$
+Disallow: /*.pdf$
+Disallow: /*.txt$

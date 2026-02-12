@@ -1,0 +1,114 @@
+﻿@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<OrderModel> Orders = ViewBag.Orders;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+<div class="block">
+
+    @* Title *@
+    <h1>@ViewBag.Title</h1>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* Body *@
+    <p>Här hittar du alla beställningar som du har gjort.</p>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* List *@
+    <div class="annytab-list">
+
+        @* Panel *@
+        <div class="panel">
+            <input id="selection-error" type="hidden" value="Du måste markera minst en order!" />
+            <button class="button btn-disablable" onclick="listFormAction(['edit', '/kund/order/utskrift/']);" disabled>Orderbekräftelse</button>
+            <button class="button btn-disablable" onclick="listFormAction(['edit', '/kund/faktura/utskrift/']);" disabled>Faktura</button>
+            
+            <form action="/kund/order" method="post" enctype="application/x-www-form-urlencoded">
+
+                 @*Hidden data*@
+                @Html.AntiForgeryToken()
+                
+                <select name="pz" class="button">
+                    <option value="" disabled>Visa</option>
+                    <option value="10" @(ViewBag.Limit is 10 ? "selected" : "")>10</option>
+                    <option value="20" @(ViewBag.Limit is 20 ? "selected" : "")>20</option>
+                    <option value="40" @(ViewBag.Limit is 40 ? "selected" : "")>40</option>
+                    <option value="100" @(ViewBag.Limit is 100 ? "selected" : "")>100</option>
+                    <option value="200" @(ViewBag.Limit is 200 ? "selected" : "")>200</option>
+                    <option value="500" @(ViewBag.Limit is 500 ? "selected" : "")>500</option>
+                </select>
+                <select name="sf" class="button">
+                    <option value="" disabled>Sortera</option>
+                    <option value="Id" @(ViewBag.SortField is "Id" ? "selected" : "")>Id</option>
+                    <option value="IssueDate" @(ViewBag.SortField is "IssueDate" ? "selected" : "")>Datum</option>
+                </select>
+                <select name="so" class="button">
+                    <option value="" disabled><b>Ordna</b></option>
+                    <option value="ASC" @(ViewBag.SortOrder is "ASC" ? "selected" : "")>Stigande</option>
+                    <option value="DESC" @(ViewBag.SortOrder is "DESC" ? "selected" : "")>Fallande</option>
+                </select>
+                <input type="text" name="kw" class="button" value="@System.Web.HttpUtility.UrlDecode(ViewBag.Keywords)" placeholder="Sök .."/>
+                <input type="submit" name="search" class="button btn-disablable" value="Sök" disabled />
+            </form>
+        </div>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* List *@
+        <table>
+            <thead>
+                <tr>
+                    <th class="check"><input type="checkbox" value="true" onclick="checkToggle(this);" /></th>
+                    <th class="body">Information</th>
+                    <th class="paid">Slutbetald</th>
+                    <th class="status">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if(Orders == null || Orders.Count == 0) {
+                <tr><td colspan="3"></td></tr>
+                <tr><td colspan="3"><i>Kunde inte hitta några ordrar.</i></td></tr>
+                <tr><td colspan="3"></td></tr>
+            }
+            else {
+                @foreach(OrderModel Order in Orders) {
+                <tr id="@Order.Id.GetValueOrDefault()">
+                    <td class="check">
+                        <input type="checkbox" name="select" class="select" data-id="@Order.Id.GetValueOrDefault()"/>
+                    </td>
+                    <td class="body">
+                        <h2>@Order.Id.GetValueOrDefault()</h2>
+                        <p>Datum: @Order.IssueDate.GetValueOrDefault(DateTime.MinValue).ToString("d", CurrentCulture)</p>
+                        <p>Leveranssätt: @Order.ModeOfDelivery.GetValueOrDefault()</p>
+                        <p>Betalsätt: @Order.GetPaymentMethod()</p>
+                        <p>Ordervärde: @Order.Total.GetValueOrDefault(0M).ToString("##,0.##", CurrentCulture) @Order.CurrencyCode.GetValueOrDefault()</p>
+                    </td>
+                    <td class="paid">
+                        <p>@(Order.Paid.GetValueOrDefault(false) ? "JA" : "NEJ")</p>
+                    </td>
+                    <td class="status">
+                        <p>@Order.GetOrderStaus()</p>
+                    </td>
+                </tr>
+                }
+            }
+            <tr><td colspan="3"></td></tr>
+            </tbody>
+        </table>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Paging *@
+        <div class="paging">
+            <a href="kund/order?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit" class="button first" title="Första"><i class="fa-solid fa-angles-left"></i></a>
+            <a href="kund/order?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit&next=@ViewBag.Next" class="button next" title="Nästa"><i class="fa-solid fa-angle-right"></i></a> 
+        </div>
+
+    </div>
+
+</div>

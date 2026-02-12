@@ -1,0 +1,303 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    
+    AppSettings AppSettings = ViewBag.AppSettings;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du redigera inställningarna för e-butiken.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<div class="nav-tab-wrapper">
+  <button class="nav-tab nav-tab-active" onclick="openTab(event, 'TabGeneral');">Allmänt</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabEmail');">E-post</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabPayPal');">PayPal</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabFortnox');">Fortnox</button>
+</div>
+
+<div class="annytab-spacing-20"></div>
+
+@*Input form*@
+<form id="inputForm" action="/admin/installningar" method="post" enctype="multipart/form-data">
+
+    @*Hidden data*@
+    @Html.AntiForgeryToken()
+
+     @* General *@
+    <div id="TabGeneral" class="form-tab">
+
+        <p>Här anger du allmänna inställningar för e-butiken.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="GeneralOptions.Name" class="label">Namn</label>
+        <input type="text" name="GeneralOptions.Name" class="input" value="@AppSettings.ShopOptions!.GeneralOptions!.Name.GetValueOrDefault()" placeholder="Ange ett namn"
+            required
+            data-error-required="Du måste ange ett namn för e-butiken!"
+            autofocus />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="GeneralOptions.BaseUrl" class="label">Basadress</label>
+        <input type="text" name="GeneralOptions.BaseUrl" class="input" value="@AppSettings.ShopOptions!.GeneralOptions!.BaseUrl.GetValueOrDefault()" placeholder="Ange en basadress"
+            required
+            data-error-required="Du måste ange en basadress för e-butiken!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="GeneralOptions.FrontendCulture" class="label">Språk och region (Frontend)</label>
+        <input type="text" name="GeneralOptions.FrontendCulture" class="input" value="@AppSettings.ShopOptions!.GeneralOptions!.FrontendCulture.GetValueOrDefault()" placeholder="Ange en kod för språk och region"
+            required
+            data-error-required="Du måste ange en kod för språk och region (Exempelvis: sv-SE)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="GeneralOptions.BackendCulture" class="label">Språk och region (Backend)</label>
+        <input type="text" name="GeneralOptions.BackendCulture" class="input" value="@AppSettings.ShopOptions!.GeneralOptions!.BackendCulture.GetValueOrDefault()" placeholder="Ange en kod för språk och region"
+            required
+            data-error-required="Du måste ange en kod för språk och region (Exempelvis: sv-SE)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="GeneralOptions.ClosedForVacation" class="label">Semesterstängt (till och med datum)</label>
+        <input type="datetime-local" name="GeneralOptions.ClosedForVacation" class="input" value="@AppSettings.ShopOptions!.GeneralOptions!.ClosedForVacation.GetValueOrDefault().ToString("yyyy-MM-ddTHH:mm")" placeholder="Ange ett datum"
+            required data-error-required="Du måste ange ett datum!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="RedisConnectionString" class="label">Redis (anslutningssträng)</label>
+        <input type="text" name="RedisConnectionString" class="input" value="@AppSettings.ShopOptions!.RedisConnectionString.GetValueOrDefault()" placeholder="Ange en anslutningssträng för Redis" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="CacheExpirationInMinutes" class="label">Utgångstid för cache i minuter</label>
+        <input type="number" name="CacheExpirationInMinutes" class="input" value="@AppSettings.ShopOptions!.CacheExpirationInMinutes.GetValueOrDefault()" 
+            placeholder="Ange en utgångstid för cache" min="0" max="1000000" step="1" />
+
+    </div>
+
+    @* Email *@
+    <div id="TabEmail" class="form-tab" style="display:none;">
+
+        <p>Här anger du e-postinställningar för e-butiken, för att kunna skicka e-post.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="EmailOptions.Host" class="label">E-postserver</label>
+        <input type="text" name="EmailOptions.Host" class="input" value="@AppSettings.ShopOptions!.EmailOptions!.Host.GetValueOrDefault()" placeholder="Ange adressen till din e-postserver"
+            required
+            data-error-required="Du måste ange en e-postserver (Exempelvis: mailcluster.loopia.se)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="EmailOptions.Port" class="label">Port</label>
+        <input type="number" name="EmailOptions.Port" class="input" value="@AppSettings.ShopOptions!.EmailOptions!.Port.GetValueOrDefault()" placeholder="Ange en port för utgående e-post"
+            required
+            data-error-required="Du måste ange en en port för utgående e-post (Exempelvis: 587)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="EmailOptions.Address" class="label">E-postadress</label>
+        <input type="text" name="EmailOptions.Address" class="input" value="@AppSettings.ShopOptions!.EmailOptions!.Address.GetValueOrDefault()" placeholder="Ange en e-postadress för utgående e-post"
+            required
+            data-error-required="Du måste ange en e-postadress för utgående e-post (Exempelvis: info@frodling.se)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="EmailOptions.Password" class="label">Lösenord</label>
+        <input type="password" name="EmailOptions.Password" class="input" value="@AppSettings.ShopOptions!.EmailOptions!.Password.GetValueOrDefault()" placeholder="Ange ett lösenord för utgående e-post"
+            required
+            data-error-required="Du måste ange ett lösenord för utgående e-post!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="EmailOptions.UseSsl" class="label">Använd SSL</label>
+        <div class="checkbox">
+            <input type="checkbox" name="EmailOptions.UseSsl" value="true" @(AppSettings.ShopOptions!.EmailOptions!.UseSsl.GetValueOrDefault(false) is true ? "checked" : "") /> <span>Kryssa i om du vill använda SSL när du skickar e-post.</span>
+        </div>
+
+    </div>
+
+    @* PayPal *@
+    <div id="TabPayPal" class="form-tab" style="display:none;">
+
+        <p>Här anger du inställningar för PayPal.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PayPalOptions.BaseUri" class="label">Basadress (Api)</label>
+        <input type="text" name="PayPalOptions.BaseUri" class="input" value="@AppSettings.ShopOptions!.PayPalOptions!.BaseUri.GetValueOrDefault()" placeholder="Ange basadressen för api:et"
+            required
+            data-error-required="Du måste ange en basadress för api:et!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PayPalOptions.ClientId" class="label">Klient-ID</label>
+        <input type="text" name="PayPalOptions.ClientId" class="input" value="@AppSettings.ShopOptions!.PayPalOptions!.ClientId.GetValueOrDefault()" placeholder="Ange ett klient-ID för api:et"
+            required
+            data-error-required="Du måste ange ett klient-ID för api:et!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PayPalOptions.ClientSecret" class="label">Säkerhetsnyckel</label>
+        <input type="text" name="PayPalOptions.ClientSecret" class="input" value="@AppSettings.ShopOptions!.PayPalOptions!.ClientSecret.GetValueOrDefault()" placeholder="Ange en säkerhetsnyckel för api:et"
+            required
+            data-error-required="Du måste ange en säkerhetsnyckel för api:et!" />
+
+    </div>
+
+    @* Fortnox *@
+    <div id="TabFortnox" class="form-tab" style="display:none;">
+
+        <p>Här anger du inställningar för Fortnox.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.ClientSecret" class="label">Klienthemlighet</label>
+        <input type="text" name="FortnoxOptions.ClientSecret" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.ClientSecret.GetValueOrDefault()" placeholder="Ange en klienthemlighet för api:et"
+            required
+            data-error-required="Du måste ange en klienthemlighet för api:et!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.Email" class="label">E-post</label>
+        <input type="text" name="FortnoxOptions.Email" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.Email!.GetValueOrDefault()" placeholder="Ange e-post för åtkomst till api:et"
+            required
+            data-error-required="Du måste ange en e-post för åtkomst till api:et!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.Password" class="label">Lösenord</label>
+        <input type="text" name="FortnoxOptions.Password" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.Password!.GetValueOrDefault()" placeholder="Ange ett lösenord för åtkomst till api:et"
+            required
+            data-error-required="Du måste ange ett lösenord för åtkomst till api:et!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.BaseCurrency" class="label">Basvaluta</label>
+        <input type="text" name="FortnoxOptions.BaseCurrency" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.BaseCurrency.GetValueOrDefault()" placeholder="Ange en basvaluta för dina priser"
+            required
+            data-error-required="Du måste ange en basvaluta för dina priser (Exempelvis: SEK)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.PriceList" class="label">Prislista</label>
+        <input type="text" name="FortnoxOptions.PriceList" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.PriceList.GetValueOrDefault()" placeholder="Ange en prislista för dina priser"
+            required
+            data-error-required="Du måste ange en prislista för dina priser (Exempelvis: A)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.PenaltyInterest" class="label">Dröjsmålsränta</label>
+        <input type="number" name="FortnoxOptions.PenaltyInterest" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.PenaltyInterest.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" placeholder="Ange en dröjsmålsränta"
+            min="0" max="1000000" step="any"
+            required
+            data-error-required="Du måste ange en dröjsmålsränta (Exempelvis: 0,1 för 10 %)!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesVatTypeSE" class="label">Standardmoms Sverige (SE)</label>
+        <select name="FortnoxOptions.SalesVatTypeSE" class="input">
+            <option value="SEVAT" @(AppSettings.ShopOptions!.FortnoxOptions!.SalesVatTypeSE.GetValueOrDefault() is "SEVAT" ? "selected" : "")>Normal moms</option>
+            <option value="SEREVERSEDVAT" @(AppSettings.ShopOptions!.FortnoxOptions!.SalesVatTypeSE.GetValueOrDefault() is "SEREVERSEDVAT" ? "selected" : "")>Omvänd moms</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountSE25" class="label">Försäljningskonto 25 % SE</label>
+        <input type="number" name="FortnoxOptions.SalesAccountSE25" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountSE25.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för 25 % moms i Sverige"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för 25 % moms i Sverige!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountSE12" class="label">Försäljningskonto 12 % SE</label>
+        <input type="number" name="FortnoxOptions.SalesAccountSE12" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountSE12.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för 12 % moms i Sverige"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för 12 % moms i Sverige!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountSE6" class="label">Försäljningskonto 6 % SE</label>
+        <input type="number" name="FortnoxOptions.SalesAccountSE6" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountSE6.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för 6 % moms i Sverige"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för 6 % moms i Sverige!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountSE0" class="label">Försäljningskonto 0 % SE</label>
+        <input type="number" name="FortnoxOptions.SalesAccountSE0" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountSE0.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för 0 % moms i Sverige"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för 0 % moms i Sverige!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountSEREVERSEDVAT" class="label">Försäljningskonto OMV SE</label>
+        <input type="number" name="FortnoxOptions.SalesAccountSEREVERSEDVAT" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountSEREVERSEDVAT.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för OMV i Sverige"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för OMV i Sverige!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountEUVAT" class="label">Försäljningskonto moms EU</label>
+        <input type="number" name="FortnoxOptions.SalesAccountEUVAT" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountEUVAT.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för momspliktig försäljning till annat EU-land"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för momspliktig försäljning till annat EU-land!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountEUREVERSEDVAT" class="label">Försäljningskonto momsfri EU</label>
+        <input type="number" name="FortnoxOptions.SalesAccountEUREVERSEDVAT" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountEUREVERSEDVAT.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för momsfri försäljning till annat EU-land"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för momsfri försäljning till annat EU-land!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.SalesAccountEXPORT" class="label">Försäljningskonto export</label>
+        <input type="number" name="FortnoxOptions.SalesAccountEXPORT" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.SalesAccountEXPORT.GetValueOrDefault()" placeholder="Ange ett försäljningskonto för momsfri försäljning vid export"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett försäljningskonto för momsfri försäljning vid export!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.PurchaseAccount" class="label">Inköpskonto</label>
+        <input type="number" name="FortnoxOptions.PurchaseAccount" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.PurchaseAccount.GetValueOrDefault()" placeholder="Ange ett konto för inköp"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett konto för inköp!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.StockAccount" class="label">Lagerkonto</label>
+        <input type="number" name="FortnoxOptions.StockAccount" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.StockAccount.GetValueOrDefault()" placeholder="Ange ett konto för lager"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett konto för lager!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="FortnoxOptions.StockChangeAccount" class="label">Konto för lagerförändring</label>
+        <input type="number" name="FortnoxOptions.StockChangeAccount" class="input" value="@AppSettings.ShopOptions!.FortnoxOptions!.StockChangeAccount.GetValueOrDefault()" placeholder="Ange ett konto för lagerförändring"
+            required min="1000" max="9999"
+            data-error-required="Du måste ange ett konto för lagerförändring!" />
+            
+    </div>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="submit" class="button btn-disablable" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin'" disabled />
+    </div>
+
+</form>

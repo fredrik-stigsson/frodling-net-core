@@ -1,0 +1,8 @@
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: frodling-se-tls
+spec:
+  domains:
+    - frodling.se
+    - www.frodling.se

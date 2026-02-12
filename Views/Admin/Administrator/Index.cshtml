@@ -1,0 +1,101 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<AdministratorModel> Administrators = ViewBag.Administrators;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* List *@
+<div class="annytab-list">
+
+    @* Panel *@
+    <div class="panel">
+        <input id="selection-error" type="hidden" value="Du måste markera minst en administratör!" />
+        <ul class="select-menu button" onclick="toogleSelectMenu(event);">
+            <li>Åtgärd</li>
+            <ul class="dropdown">
+                <li class="btn-disablable" onclick="listFormAction(['new', '/admin/administrator/redigera/']);" disabled>Skapa ny</li>
+                <li class="btn-disablable" onclick="listFormAction(['edit', '/admin/administrator/redigera/']);" disabled>Redigera</li>
+                <li class="btn-disablable" onclick="openModal('Bekräfta radering', 'Är du säker på att du vill ta bort markerade administratörer.', 
+                    listFormAction, ['delete', '/admin/administrator/radera/']);" disabled>Radera</li>
+            </ul>           
+        </ul>
+        <form action="/admin/administrator" method="post" enctype="application/x-www-form-urlencoded">
+            <select name="pz" class="button">
+                <option value="" disabled>Visa</option>
+                <option value="10" @(ViewBag.Limit is 10 ? "selected" : "")>10</option>
+                <option value="20" @(ViewBag.Limit is 20 ? "selected" : "")>20</option>
+                <option value="40" @(ViewBag.Limit is 40 ? "selected" : "")>40</option>
+                <option value="100" @(ViewBag.Limit is 100 ? "selected" : "")>100</option>
+                <option value="200" @(ViewBag.Limit is 200 ? "selected" : "")>200</option>
+                <option value="500" @(ViewBag.Limit is 500 ? "selected" : "")>500</option>
+            </select>
+            <select name="sf" class="button">
+                <option value="" disabled>Sortera</option>
+                <option value="Email" @(ViewBag.SortField is "Email" ? "selected" : "")>E-post</option>
+                <option value="Role" @(ViewBag.SortField is "Role" ? "selected" : "")>Roll</option>
+            </select>
+            <select name="so" class="button">
+                <option value="" disabled><b>Ordna</b></option>
+                <option value="ASC" @(ViewBag.SortOrder is "ASC" ? "selected" : "")>Stigande</option>
+                <option value="DESC" @(ViewBag.SortOrder is "DESC" ? "selected" : "")>Fallande</option>
+            </select>
+            <input type="text" name="kw" class="button" value="@System.Web.HttpUtility.UrlDecode(ViewBag.Keywords)" placeholder="Sök .."/>
+            <input type="submit" name="search" class="button btn-disablable" value="Sök" disabled />
+        </form>
+    </div>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* List *@
+    <table>
+        <thead>
+            <tr>
+                <th class="check"><input type="checkbox" value="true" onclick="checkToggle(this);" /></th>
+                <th class="image">Bild</th>
+                <th class="body">Innehåll</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if(Administrators == null || Administrators.Count == 0) {
+            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="3"><i>Kunde inte hitta några administratörer, <a href="/admin/administrator/redigera">Vill du lägga till en ny administratör?</a></i></td></tr>
+            <tr><td colspan="3"></td></tr>
+        }
+        else {
+            @foreach(AdministratorModel Administrator in Administrators) {
+            <tr id="@Administrator.Id.GetValueOrDefault()">
+                <td class="check">
+                    <input type="checkbox" name="select" class="select" data-id="@Administrator.Id.GetValueOrDefault()"/>
+                </td>
+                <td class="image">
+                    <div style="background:#999;text-align:center;padding:20px;">
+                        <i class="fa-solid fa-user fa-inverse fa-5x"></i>
+                    </div>
+                </td>
+                <td class="body">
+                    <a href="/admin/administrator/redigera/@Administrator.Id.GetValueOrDefault()"><h2>@Administrator.Email.GetValueOrDefault("Ingen e-post")</h2></a>
+                    <p>Roll: @Administrator.Role.GetValueOrDefault("Ej angivet")</p>
+                </td>
+            </tr>
+            }
+        }
+        <tr><td colspan="3"></td></tr>
+        </tbody>
+    </table>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* Paging *@
+    <div class="paging">
+        <a href="admin/administrator?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit" class="button first" title="Första"><i class="fa-solid fa-angles-left"></i></a>
+        <a href="admin/administrator?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit&next=@ViewBag.Next" class="button next" title="Nästa"><i class="fa-solid fa-angle-right"></i></a> 
+    </div>
+
+</div>

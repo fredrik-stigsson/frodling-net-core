@@ -1,0 +1,116 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    ReturnRequestModel ReturnRequest = ViewBag.ReturnRequest;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du redigera en befintlig begäran om retur.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<div class="nav-tab-wrapper">
+  <button class="nav-tab nav-tab-active" onclick="openTab(event, 'TabGeneral');">Allmänt</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabImages');">Bilder</button>
+</div>
+
+<div class="annytab-spacing-20"></div>
+
+<form id="inputForm" action="/admin/retur/redigera" method="post" enctype="multipart/form-data">
+    
+    @* General *@
+    <div id="TabGeneral" class="form-tab">
+
+        <p>Här anger du allmänna uppgifter om en returbegäran.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Id" class="label">Id</label>
+        <input type="text" name="Id" class="input" value="@ReturnRequest.Id.GetValueOrDefault()" readonly />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="OrderId" class="label">Ordernummer</label>
+        <input type="text" name="OrderId" class="input" value="@ReturnRequest.OrderId.GetValueOrDefault()" placeholder="Ange ett ordernummer" required />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="IssueDate" class="label">Datum</label>
+        <input type="datetime-local" name="IssueDate" class="input" value="@ReturnRequest.IssueDate.GetValueOrDefault(DateTime.UtcNow).ToString("yyyy-MM-ddTHH:mm")" placeholder="Ange ett datum"
+            required data-error-required="Du måste ange ett datum!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Reason" class="label">Status</label>
+        <select name="Reason" class="input">
+            <option value="Complaint" @(ReturnRequest.Reason.GetValueOrDefault() is "Complaint" ? "selected" : "")>Reklamation</option>
+            <option value="Regret" @(ReturnRequest.Reason.GetValueOrDefault() is "Regret" ? "selected" : "")>Ånger</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Name" class="label">Namn</label>
+        <input type="text" name="Name" class="input" value="@ReturnRequest.Name.GetValueOrDefault()" placeholder="Ange ett namn" required />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Email" class="label">E-post</label>
+        <input type="text" name="Email" class="input" value="@ReturnRequest.Email.GetValueOrDefault()" placeholder="Ange en e-postadress" required />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Message" class="label">Meddelande</label>
+        <textarea name="Message" class="input" placeholder="Ange ett meddelande">@ReturnRequest.Message.GetValueOrDefault()</textarea>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Status" class="label">Status</label>
+        <select name="Status" class="input">
+            <option value="Pending" @(ReturnRequest.Status.GetValueOrDefault() is "Pending" ? "selected" : "")>Väntande</option>
+            <option value="InProcess" @(ReturnRequest.Status.GetValueOrDefault() is "InProcess" ? "selected" : "")>Under behandling</option>
+            <option value="Completed" @(ReturnRequest.Status.GetValueOrDefault() is "Completed" ? "selected" : "")>Slutförd</option>
+        </select>
+        
+    </div>
+    
+    @* Images *@
+    <div id="TabImages" class="form-tab" style="display:none;">
+
+        <p>Här kan du lägga till bilder samt ta bort bilder för en retur.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Images *@
+        <label for="Images" class="label">Bilder, 10 mib [webp|jpg|jpeg|png|gif]</label>
+        <input name="Images" type="file" class="input" 
+            data-image-preview-container="img1" data-error-file="Varje bild får maximalt vara 10 mib och måste ha något av följande format: webp|jpg|jpeg|png|gif" 
+            data-validation-file="10485760" accept=".webp,.jpg,.jpeg,.png,.gif" multiple onchange="previewImages(this);" />
+        <div id="img1">
+        @if(ReturnRequest.Images != null) {
+            foreach(string name in ReturnRequest.Images) {
+                <div class="preview">
+                    <img id="@name.GetValueOrDefault()" src="/upload/return/@name.GetValueOrDefault()" alt="Bild" class="image" />
+                    <div onclick="deleteImage('@name.GetValueOrDefault()');" class="remove"><i class="fa-solid fa-x"></i></div>
+                </div>  
+            }
+        }
+        </div>
+
+    </div>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="submit" class="button btn-disablable" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/retur'" disabled />
+    </div>
+
+</form>

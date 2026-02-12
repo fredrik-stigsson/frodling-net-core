@@ -1,0 +1,63 @@
+﻿@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<ProductModel> products = ViewBag.Products;
+    CultureInfo CurrentCulture = ViewBag.CurrentCulture;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+@* Title and Body *@
+<div class="block">
+    <h1>Sökresultat: @System.Web.HttpUtility.UrlDecode(ViewBag.Keywords)</h1>
+    <p>Här visas sökresultatet för din sökfråga. Här visas upp till 20 produkter, du kan möjligtvis hämta fler förslag efter: <b>@System.Web.HttpUtility.UrlDecode(ViewBag.next)</b>.</p>
+</div>
+
+@* Products *@
+@if(products.Count > 0) {
+<div class="annytab-spacing-40"></div>
+<div class="block">
+    <h2><i class="fa-solid fa-list fa-fw"></i> Produkter</h2>
+    <div class="annytab-spacing-20"></div>
+    <ul class="items">
+        @foreach (ProductModel item in products) {
+        <li>
+            <a href="/produkt/@item.PageName.GetValueOrDefault()">
+                <img loading="lazy" src="/upload/product/@item.MainImage.GetValueOrDefault()" alt="@item.Title.GetValueOrDefault()" onerror="this.onerror=true; this.src='/img/logo-512.webp'" />
+            </a>
+            <a href="/produkt/@item.PageName"><h3>@item.Title.GetValueOrDefault().ToUpper()</h3></a>
+            <div class="annytab-spacing-20"></div>
+            <p>@item.MetaDescription.GetValueOrDefault()</p>
+            <div class="annytab-spacing-20"></div>
+            @if(item.Discount.GetValueOrDefault(0) > 0) {
+                <p class="ordinary-price">(@item.GetPrice(1 + (item.ValueAddedTax.GetValueOrDefault() / 100)).ToString("##,0.##", CurrentCulture) SEK / @(item.UnitCode.GetValueOrDefault("st")))</p>
+            }
+            <div class="bottom">
+                <div class="left">
+                    <p class="product-price">@item.GetPrice(1 + (item.ValueAddedTax.GetValueOrDefault() / 100), 1 - (item.Discount.GetValueOrDefault() / 100)).ToString("##,0.##", CurrentCulture) SEK / @(item.UnitCode.GetValueOrDefault("st"))</p>
+                </div>
+                <div class="right">
+                    <p class="stock-status">@Html.Raw(item.GetStockAvailability(item.BundleOfProductsMapping, CurrentCulture).Message.GetValueOrDefault())</p>
+                </div>
+            </div>
+        </li>
+        }
+    </ul>
+</div>
+}
+else {
+    <div class="annytab-spacing-40"></div>
+    <div class="block">
+        <p>Vi kunde inte hitta produkter som matchade din sökfråga!</p>
+    </div>  
+}
+
+<div class="annytab-spacing-40"></div>
+
+@* Paging *@
+<div class="block">
+    <div class="paging">
+        <a href="sok?kw=@ViewBag.Keywords" class="button first" title="Första"><i class="fa-solid fa-angles-left"></i></a>
+        <a href="sok?kw=@ViewBag.Keywords&next=@ViewBag.Next" class="button next" title="Nästa"><i class="fa-solid fa-angle-right"></i></a> 
+    </div>
+</div>

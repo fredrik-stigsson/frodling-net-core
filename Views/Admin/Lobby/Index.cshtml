@@ -1,0 +1,14 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    AdministratorModel Administrator = ViewBag.Administrator;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+<p>Välkommen till Lobbyn, @Administrator.Email.GetValueOrDefault("Anonym")</p>

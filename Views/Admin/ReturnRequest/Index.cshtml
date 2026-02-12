@@ -1,0 +1,104 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<ReturnRequestModel> ReturnRequests = ViewBag.ReturnRequests;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* List *@
+<div class="annytab-list">
+
+    @* Panel *@
+    <div class="panel">
+        <input id="selection-error" type="hidden" value="Du måste markera minst en retur!" />
+        <ul class="select-menu button" onclick="toogleSelectMenu(event);">
+            <li>Åtgärd</li>
+            <ul class="dropdown">
+                <li class="btn-disablable" onclick="listFormAction(['edit', '/admin/retur/redigera/']);" disabled>Redigera</li>
+                <li class="btn-disablable" onclick="openModal('Bekräfta radering', 'Är du säker på att du vill ta bort markerade returer.', 
+            listFormAction, ['delete', '/admin/retur/radera/']);" disabled>Radera</li>
+            </ul>           
+        </ul>
+        <form action="/admin/retur" method="post" enctype="application/x-www-form-urlencoded">
+            <select name="pz" class="button">
+                <option value="" disabled>Visa</option>
+                <option value="10" @(ViewBag.Limit is 10 ? "selected" : "")>10</option>
+                <option value="20" @(ViewBag.Limit is 20 ? "selected" : "")>20</option>
+                <option value="40" @(ViewBag.Limit is 40 ? "selected" : "")>40</option>
+                <option value="100" @(ViewBag.Limit is 100 ? "selected" : "")>100</option>
+                <option value="200" @(ViewBag.Limit is 200 ? "selected" : "")>200</option>
+                <option value="500" @(ViewBag.Limit is 500 ? "selected" : "")>500</option>
+            </select>
+            <select name="sf" class="button">
+                <option value="" disabled>Sortera</option>
+                <option value="Id" @(ViewBag.SortField is "Id" ? "selected" : "")>Id</option>
+                <option value="Email" @(ViewBag.SortField is "Email" ? "selected" : "")>Email</option>
+                <option value="IssueDate" @(ViewBag.SortField is "IssueDate" ? "selected" : "")>Datum</option>
+            </select>
+            <select name="so" class="button">
+                <option value="" disabled><b>Ordna</b></option>
+                <option value="ASC" @(ViewBag.SortOrder is "ASC" ? "selected" : "")>Stigande</option>
+                <option value="DESC" @(ViewBag.SortOrder is "DESC" ? "selected" : "")>Fallande</option>
+            </select>
+            <input type="text" name="kw" class="button" value="@System.Web.HttpUtility.UrlDecode(ViewBag.Keywords)" placeholder="Sök .."/>
+            <input type="submit" name="search" class="button btn-disablable" value="Sök" disabled />
+        </form>
+    </div>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* List *@
+    <table>
+        <thead>
+            <tr>
+                <th class="check"><input type="checkbox" value="true" onclick="checkToggle(this);" /></th>
+                <th class="image">Bild</th>
+                <th class="body">Innehåll</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if(ReturnRequests == null || ReturnRequests.Count == 0) {
+            <tr><td colspan="3"></td></tr>
+            <tr><td colspan="3"><i>Kunde inte hitta några returer</i></td></tr>
+            <tr><td colspan="3"></td></tr>
+        }
+        else {
+            @foreach(ReturnRequestModel ReturnRequest in ReturnRequests) {
+            <tr id="@ReturnRequest.Id.GetValueOrDefault()">
+                <td class="check">
+                    <input type="checkbox" name="select" class="select" data-id="@ReturnRequest.Id.GetValueOrDefault()"/>
+                </td>
+                <td class="image">
+                    <div style="background:#999;text-align:center;padding:20px;">
+                        <i class="fa-solid fa-receipt fa-inverse fa-5x"></i>
+                    </div>
+                </td>
+                <td class="body">
+                    <a href="/admin/retur/redigera/@ReturnRequest.Id.GetValueOrDefault()"><h2>@ReturnRequest.Id.GetValueOrDefault()</h2></a>
+                    <p>Datum: @ReturnRequest.IssueDate.GetValueOrDefault().ToString("yyyy-MM-dd HH:mm:ss")</p>
+                    <p>OrderId: @(!string.IsNullOrEmpty(ReturnRequest.OrderId.GetValueOrDefault()) ? ReturnRequest.OrderId.GetValueOrDefault() : "Ej angivet")</p>
+                    <p>Skäl: @ReturnRequest.GetReason()</p>
+                    <p>Status: @ReturnRequest.GetStatus()</p>
+                </td>
+            </tr>
+            }
+        }
+        <tr><td colspan="3"></td></tr>
+        </tbody>
+    </table>
+
+    <div class="annytab-spacing-20"></div>
+
+    @* Paging *@
+    <div class="paging">
+        <a href="admin/retur?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit" class="button first" title="Första"><i class="fa-solid fa-angles-left"></i></a>
+        <a href="admin/retur?kw=@ViewBag.Keywords&sf=@ViewBag.SortField&so=@ViewBag.SortOrder&pz=@ViewBag.Limit&next=@ViewBag.Next" class="button next" title="Nästa"><i class="fa-solid fa-angle-right"></i></a> 
+    </div>
+
+</div>

@@ -1,0 +1,163 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    IList<MenuItemModel> Categories = ViewBag.Categories;
+    CategoryModel Category = ViewBag.Category;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@functions {
+
+    // Show category options in a select
+    public void ShowCategoryOptions(IList<MenuItemModel> items, string parentCategoryId, Int32 level) {
+
+        @foreach(MenuItemModel item in items) {
+            //level = @item!.Parent!.ParentCategoryId == null ? 0 : level;
+            string indent = level > 0 ? new String('-', level) + " " : "";
+            <option value="@item!.Parent!.Id" @(item.Parent.Id == parentCategoryId ? "selected" : "")>@(indent + item.Parent.Title)</option>
+            @if (item!.Children!.Any()) {
+                ShowCategoryOptions(item!.Children!, parentCategoryId, level + 1);
+            }
+        }
+
+    } // End of the ShowCategoryOptions method
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du skapa en ny kategori eller redigera en befintlig.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<div class="nav-tab-wrapper">
+  <button class="nav-tab nav-tab-active" onclick="openTab(event, 'TabSettings');">Inställningar</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabImages');">Bilder</button>
+</div>
+
+<div class="annytab-spacing-20"></div>
+
+<form id="inputForm" action="/admin/kategori/redigera" method="post" enctype="multipart/form-data">
+    
+    <input type="hidden" name="id" value="@Category.Id.GetValueOrDefault()" />
+
+    @* Settings *@
+    <div id="TabSettings" class="form-tab">
+
+        <p>Här anger du de uppgifter som krävs för att skapa en kategori.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="ParentCategoryId" class="label">Huvudkategori</label>
+        <select name="ParentCategoryId" class="input" autofocus>
+            <option value="null">--- Inget val ---</option>
+            @{ShowCategoryOptions(Categories, Category.ParentCategoryId.GetValueOrDefault(), 0);}
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Title" class="label">Titel</label>
+        <input type="text" name="Title" class="input" value="@Category.Title.GetValueOrDefault()" placeholder="Ange en titel"
+            required
+            data-error-required="Du måste ange en titel!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Body" class="label">Beskrivning</label>
+        <textarea name="Body" class="input" placeholder="Ange en beskrivning"
+            required data-error-required="Du måste ange en beskrivning!">@Category.Body.GetValueOrDefault()</textarea>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="MetaDescription" class="label">Metabeskrivning</label>
+        <textarea name="MetaDescription" class="input" value="@Category.MetaDescription.GetValueOrDefault()" placeholder="Ange en metabeskrivning"
+            required
+            data-error-required="Du måste ange en metabeskrivning!">@Category.MetaDescription.GetValueOrDefault()</textarea>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="MetaKeywords" class="label">Nyckelord</label>
+        <input type="text" name="MetaKeywords" class="annytab-tag-input" value="@Category.MetaKeywords.GetValueOrDefault()" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="PageName" class="label">Sidnamn</label>
+        <input type="text" name="PageName" class="input" value="@Category.PageName.GetValueOrDefault()" placeholder="Ange ett sidnamn"
+            required data-error-required="Du måste ange ett sidnamn!" data-validation-remote="/admin/kategori/validera/sidnamn" 
+            data-error-remote="Sidnamnet är upptaget, vänligen välj ett annat!" 
+            pattern="^[a-zA-Z0-9_-]+$" data-error-pattern="Sidnamnet innehåller ogiltiga tecken!" />
+
+    </div>
+    
+    @* Images *@
+    <div id="TabImages" class="form-tab" style="display:none;">
+
+        <p>Här kan du lägga till bilder samt ta bort bilder för en kategori.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Main image *@
+        <label for="MainImage" class="label">Huvudbild, 1:1, 10 mib [webp|jpg|jpeg|png|gif]</label>
+        <input name="MainImage" type="file" class="input" 
+            data-image-preview-container="img0" data-error-file="Bild får maximalt vara 10 mib och måste ha något av följande format: webp|jpg|jpeg|png|gif." 
+            data-validation-file="10485760" accept=".webp,.jpg,.jpeg,.png,.gif" onchange="previewImages(this);" />
+        <div id="img0">
+        @if(Category.MainImage != null) {
+            <div class="preview">
+                <img id="@Category.MainImage.GetValueOrDefault()" src="/upload/category/@Category.MainImage.GetValueOrDefault()" alt="Huvudbild" class="image" />
+                <div onclick="deleteImage('@Category.MainImage.GetValueOrDefault()');" class="remove"><i class="fa-solid fa-x"></i></div>
+            </div>
+        }
+        </div>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Additional images *@
+        <label for="AdditionalImages" class="label">Ytterligare bilder, 1:1, 10 mib [webp|jpg|jpeg|png|gif]</label>
+        <input name="AdditionalImages" type="file" class="input" 
+            data-image-preview-container="img1" data-error-file="Varje bild får maximalt vara 10 mib och måste ha något av följande format: webp|jpg|jpeg|png|gif" 
+            data-validation-file="10485760" accept=".webp,.jpg,.jpeg,.png,.gif" multiple onchange="previewImages(this);" />
+        <div id="img1">
+        @if(Category.AdditionalImages != null) {
+            foreach(string name in Category.AdditionalImages) {
+                <div class="preview">
+                    <img id="@name.GetValueOrDefault()" src="/upload/category/@name.GetValueOrDefault()" alt="Ytterligare bild" class="image" />
+                    <div onclick="deleteImage('@name.GetValueOrDefault()');" class="remove"><i class="fa-solid fa-x"></i></div>
+                </div>  
+            }
+        }
+        </div>
+
+    </div>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="submit" class="button btn-disablable" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/kategori'" disabled />
+    </div>
+
+</form>
+
+@section Scripts {
+    <script async src="/js/annytab/annytab.tags.input.min.js" asp-append-version="true"></script>
+    <script>
+        // Run when all javascript has been loaded
+        window.addEventListener('load', function() { 
+
+            // Get all tag input fields
+            var tagInput = document.querySelectorAll('.annytab-tag-input');
+
+            // Loop tag inputs
+            for(var i = 0; i < tagInput.length; i++) {
+                annytab.tagInput.init(tagInput[i]);
+            }
+
+        }, false);
+    </script>
+}

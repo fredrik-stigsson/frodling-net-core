@@ -1,0 +1,79 @@
+﻿@{
+    // Set the layout for the page
+    Layout = "/Views/Shared/_FrontLayout.cshtml";
+}
+
+<div class="block">
+
+    @* Title *@
+    <h1>@ViewBag.Title</h1>
+
+    @* Body *@  
+    <p>Här kan ni göra en begäran om retur för er beställning. Ordernumret hittar ni högst upp i 
+        högra hörnet på er orderbekräftelse. Gör en detaljerad beskrivning om vilka produkter i er beställning som ni vill returnera och orsaken till att ni 
+        vill returna dessa produkter, ladda gärna upp bilder för att verfiera era påstående. 
+        För fullständiga villkor vid returer hänvisar vi till våra <a href="https://www.frodling.se/kopvillkor">köpvillkor</a>.</p>
+
+    <div class="annytab-spacing-20"></div>
+
+    @*Input form*@
+    <form id="inputForm" action="/retur" method="post" enctype="multipart/form-data">
+
+        @*Hidden data*@
+        @Html.AntiForgeryToken()
+
+        <label for="OrderId" class="label">Ordernummer</label>
+        <input type="text" name="OrderId" class="input" value="@ViewBag.OrderId" placeholder="Ange ett ordernummer"
+            required autofocus data-error-required="Du måste ange ett ordernummer!" data-validation-remote="/retur/validera/orderid" 
+            data-error-remote="Detta ordernummer är inte giltigt, om ordern existerar så kan det finnas en returbegäran som redan har skickats till oss." />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Reason" class="label">Skäl</label>
+        <select name="Reason" class="input">
+            <option value="Complaint">Reklamation</option>
+            <option value="Regret">Ånger</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Name" class="label">Namn</label>
+        <input type="text" name="Name" class="input" value="" placeholder="Ange ditt namn"
+            required data-error-required="Du måste ange ett namn!" maxlength="255" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Email" class="label">Din e-post</label>
+        <input name="Email" type="email" class="input" value="" placeholder="Ange din e-post"
+            required data-error-required="Du måste ange en e-postadress!" maxlength="255" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Message" class="label">Meddelande</label>
+        <textarea name="Message" class="input" placeholder="Skriv ett meddelande ..."
+                required data-error-required="Du måste skriva ett meddelande!"></textarea>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Images" class="label">Bilder, 10 mib [webp|jpg|jpeg|png|gif]</label>
+        <input name="Images" type="file" class="input btn-disablable" 
+            data-image-preview-container="img1" data-error-file="Varje bild får maximalt vara 10 mib och måste ha något av följande format: webp|jpg|jpeg|png|gif" 
+            data-validation-file="10485760" accept=".webp,.jpg,.jpeg,.png,.gif" multiple onchange="previewImages(this);" disabled />
+        <div id="img1">
+        </div>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Buttons *@
+        <div>
+            <input type="button" class="button btn-disablable" onclick="submitFormWithRecaptcha('/retur')" value="Skicka" disabled />
+            <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/'" disabled />
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <script async src="https://www.google.com/recaptcha/api.js?render=6LcmlHcmAAAAAEiiz50044GXhAPphwvmXuxzpowO"></script>
+}

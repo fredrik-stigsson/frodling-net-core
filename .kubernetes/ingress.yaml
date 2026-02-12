@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: frodling-se-ip
+    networking.gke.io/v1beta1.FrontendConfig: frontend-config
+    kubernetes.io/ingress.allow-http: "true"
+    networking.gke.io/managed-certificates: frodling-se-tls
+  name: frodling-se
+spec:
+  rules:
+    - host: frodling.se
+      http:
+        paths:
+        - path: /*
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              name: nginx-redirect
+              port:
+                number: 80
+    - host: www.frodling.se
+      http:
+        paths:
+        - path: /*
+          pathType: ImplementationSpecific
+          backend:
+            service:
+              name: frodling-se
+              port:
+                number: 80

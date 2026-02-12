@@ -1,0 +1,25 @@
+@{
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+<p>@ViewBag.Body</p>
+
+<div class="annytab-spacing-20"></div>
+
+<form>
+
+    <div>
+        <button class="button btn-disablable" onclick="printDocument()" disabled>Skriv ut</button>
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/order'" disabled />
+    </div>
+
+    <div class="annytab-spacing-20"></div>
+
+    <iframe id="printArea" srcdoc="@ViewBag.Html" frameborder="0" width="100%" height="800px"></iframe>
+
+</form>

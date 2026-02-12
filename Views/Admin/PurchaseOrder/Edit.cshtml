@@ -1,0 +1,276 @@
+@{
+    // Cast to strongly typed objects (Makes it easier to work with objects and their values)
+    PurchaseOrderModel PurchaseOrder = ViewBag.PurchaseOrder;
+    IList<SupplierModel> Suppliers = ViewBag.Suppliers;
+
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan du redigera en befintlig inköpsorder.</p>
+
+<div class="annytab-spacing-20"></div>
+
+<div class="nav-tab-wrapper">
+  <button class="nav-tab nav-tab-active" onclick="openTab(event, 'TabGeneral');">Allmänt</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabInvoiceAddress');">Fakturaadress</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabDeliveryAddress');">Leveransadress</button>
+  <button class="nav-tab" onclick="openTab(event, 'TabProducts');">Produkter</button>
+</div>
+
+<div class="annytab-spacing-20"></div>
+
+<form id="inputForm" action="/admin/inkopsorder/redigera" method="post" enctype="multipart/form-data">
+    
+    @* General *@
+    <div id="TabGeneral" class="form-tab">
+
+        <p>Här anger du allmänna uppgifter om en inköpsorder.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="Id" class="label">Id</label>
+        <input type="text" name="Id" class="input" value="@PurchaseOrder.Id.GetValueOrDefault()" readonly />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="IssueDate" class="label">Datum</label>
+        <input type="datetime-local" name="IssueDate" class="input" value="@PurchaseOrder.IssueDate.GetValueOrDefault(DateTime.UtcNow).ToString("yyyy-MM-ddTHH:mm")" placeholder="Ange ett datum"
+            required data-error-required="Du måste ange ett datum!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierId" class="label">Leverantör</label>
+        <select name="SupplierId" class="input">
+            <option value="" @(PurchaseOrder.SupplierId.GetValueOrDefault() is null ? "selected" : "")>--- Inget val ---</option>
+            @if(Suppliers != null) {
+            @foreach(SupplierModel Supplier in Suppliers) {
+            <option value="@Supplier.Id.GetValueOrDefault()" @(Supplier.Id.GetValueOrDefault() == PurchaseOrder.SupplierId.GetValueOrDefault() ? "selected" : "")>@Supplier.Name.GetValueOrDefault("Ej angivet")</option>
+            }
+            }
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierPersonId" class="label">Identitetsnummer</label>
+        <input type="text" name="SupplierPersonId" class="input" value="@PurchaseOrder.SupplierPersonId.GetValueOrDefault()" placeholder="Ange ett organisationsnummer" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierContactName" class="label">Kontaktperson</label>
+        <input type="text" name="SupplierContactName" class="input" value="@PurchaseOrder.SupplierContactName.GetValueOrDefault()" placeholder="Ange en kontaktperson" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierPhone" class="label">Telefonnummer</label>
+        <input type="text" name="SupplierPhone" class="input" value="@PurchaseOrder.SupplierPhone.GetValueOrDefault()" placeholder="Ange ett telefonnummer" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierEmail" class="label">E-post</label>
+        <input type="text" name="SupplierEmail" class="input" value="@PurchaseOrder.SupplierEmail.GetValueOrDefault()" placeholder="Ange en e-postadress"
+            required data-error-required="Du måste ange en e-postadress!" />
+
+        <div class="annytab-spacing-20"></div>
+        
+        <label for="TermsOfPayment" class="label">Betalningsvillkor</label>
+        <select name="TermsOfPayment" class="input">
+            <option value="0" @(PurchaseOrder.TermsOfPayment.GetValueOrDefault() is "0" ? "selected" : "")>Kontant</option>
+            <option value="10" @(PurchaseOrder.TermsOfPayment.GetValueOrDefault() is "10" ? "selected" : "")>10 dagar netto</option>
+            <option value="15" @(PurchaseOrder.TermsOfPayment.GetValueOrDefault() is "15" ? "selected" : "")>15 dagar netto</option>
+            <option value="20" @(PurchaseOrder.TermsOfPayment.GetValueOrDefault() is "20" ? "selected" : "")>20 dagar netto</option>
+            <option value="30" @(PurchaseOrder.TermsOfPayment.GetValueOrDefault() is "30" ? "selected" : "")>30 dagar netto</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="VatType" class="label">Momstyp</label>
+        <select name="VatType" class="input">
+            <option value="25 %" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "25 %" ? "selected" : "")>25 %</option>
+            <option value="12 %" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "12 %" ? "selected" : "")>12 %</option>
+            <option value="6 %" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "12 %" ? "selected" : "")>6 %</option>
+            <option value="0 %" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "12 %" ? "selected" : "")>0 %</option>
+            <option value="OMV" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "12 %" ? "selected" : "")>Omvänd skattskyldighet SE</option>
+            <option value="UIF" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "12 %" ? "selected" : "")>Unionsinternt förvärv</option>
+            <option value="IMPORT" @(PurchaseOrder.SupplierVatType.GetValueOrDefault() is "12 %" ? "selected" : "")>Import</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="SupplierVatNumber" class="label">VAT-nummer</label>
+        <input type="text" name="SupplierVatNumber" class="input" value="@PurchaseOrder.SupplierVatNumber.GetValueOrDefault()" placeholder="Ange ett VAT-nummer" />
+
+        <div class="annytab-spacing-20"></div>
+        
+        <label for="CurrencyCode" class="label">Valuta</label>
+        <input type="text" name="CurrencyCode" class="input" value="@PurchaseOrder.CurrencyCode.GetValueOrDefault()" placeholder="Ange en valuta" required maxlength="3" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="OurReference" class="label">Vår referens</label>
+        <input type="text" name="OurReference" class="input" value="@PurchaseOrder.OurReference.GetValueOrDefault()" placeholder="Ange en referens" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="OurCustomerNumber" class="label">Vårt kundnummer</label>
+        <input type="text" name="OurCustomerNumber" class="input" value="@PurchaseOrder.OurCustomerNumber.GetValueOrDefault()" placeholder="Ange ett kundnummer" />
+
+        <div class="annytab-spacing-20"></div>
+        
+        <label for="Comment" class="label">Kommentar</label>
+        <textarea name="Comment" class="input" placeholder="Ange en kommentar">@PurchaseOrder.Comment.GetValueOrDefault()</textarea>
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="OrderStatus" class="label">Orderstatus</label>
+        <select name="OrderStatus" class="input">
+            <option value="Pending" @(PurchaseOrder.OrderStatus.GetValueOrDefault() is "Pending" ? "selected" : "")>Väntande</option>
+            <option value="Shipped" @(PurchaseOrder.OrderStatus.GetValueOrDefault() is "Shipped" ? "selected" : "")>Skickad</option>
+            <option value="Delivered" @(PurchaseOrder.OrderStatus.GetValueOrDefault() is "Delivered" ? "selected" : "")>Levererad</option>
+        </select>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="ExportedToErp" class="label">Exporterad till ERP</label>
+        <div class="checkbox">
+            <input type="checkbox" name="ExportedToErp" value="true" @(PurchaseOrder.ExportedToErp.GetValueOrDefault(false) is true ? "checked" : "") /> <span>Kryssa i om dokumentet har exporterats till ett ERP-system.</span>
+        </div>
+
+    </div>
+    
+    @* Invoice Address *@
+    <div id="TabInvoiceAddress" class="form-tab" style="display:none;">
+
+        <p>Här kan redigera fakturaadressen för inköpsordern.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressName" class="label">Namn</label>
+        <input type="text" name="InvoiceAddressName" class="input" value="@(PurchaseOrder.InvoiceAddress != null ? PurchaseOrder.InvoiceAddress.Name.GetValueOrDefault() : "")" placeholder="Ange ett namn" 
+            required data-error-required="Du måste ange ett namn!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressLine1" class="label">Adress</label>
+        <input type="text" name="InvoiceAddressLine1" class="input" value="@(PurchaseOrder.InvoiceAddress != null ? PurchaseOrder.InvoiceAddress.Line1.GetValueOrDefault() : "")" placeholder="Ange en adress" 
+            required data-error-required="Du måste ange en adress!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressLine2" class="label">Adress 2</label>
+        <input type="text" name="InvoiceAddressLine2" class="input" value="@(PurchaseOrder.InvoiceAddress != null ? PurchaseOrder.InvoiceAddress.Line2.GetValueOrDefault() : "")" placeholder="Ange ytterligare addressinformation" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressPostCode" class="label">Postnummer</label>
+        <input type="text" name="InvoiceAddressPostCode" class="input" value="@(PurchaseOrder.InvoiceAddress != null ? PurchaseOrder.InvoiceAddress.PostCode.GetValueOrDefault() : "")" placeholder="Ange ett postnummer" 
+            required data-error-required="Du måste ange ett postnummer!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressCity" class="label">Postort</label>
+        <input type="text" name="InvoiceAddressCity" class="input" value="@(PurchaseOrder.InvoiceAddress != null ? PurchaseOrder.InvoiceAddress.City.GetValueOrDefault() : "")" placeholder="Ange en postort (stad)" 
+            required data-error-required="Du måste ange en postort!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="InvoiceAddressCountryCode" class="label">Land</label>
+        <select name="InvoiceAddressCountryCode" class="input">
+            <option value="SE" @(PurchaseOrder.InvoiceAddress != null && PurchaseOrder.InvoiceAddress.CountryCode is "SE" ? "selected" : "")>Sverige</option>
+            <option value="NO" @(PurchaseOrder.InvoiceAddress != null && PurchaseOrder.InvoiceAddress.CountryCode is "NO" ? "selected" : "")>Norge</option>
+            <option value="DK" @(PurchaseOrder.InvoiceAddress != null && PurchaseOrder.InvoiceAddress.CountryCode is "DK" ? "selected" : "")>Danmark</option>
+        </select>
+
+    </div>
+
+    @* Delivery Address *@
+    <div id="TabDeliveryAddress" class="form-tab" style="display:none;">
+
+        <p>Här kan redigera levaransadressen för en inköpsordern.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressName" class="label">Namn</label>
+        <input type="text" name="DeliveryAddressName" class="input" value="@(PurchaseOrder.DeliveryAddress != null ? PurchaseOrder.DeliveryAddress.Name.GetValueOrDefault() : "")" placeholder="Ange ett namn" 
+            required data-error-required="Du måste ange ett namn!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressLine1" class="label">Adress</label>
+        <input type="text" name="DeliveryAddressLine1" class="input" value="@(PurchaseOrder.DeliveryAddress != null ? PurchaseOrder.DeliveryAddress.Line1.GetValueOrDefault() : "")" placeholder="Ange en adress" 
+            required data-error-required="Du måste ange en adress!" />
+        
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressLine2" class="label">Adress 2</label>
+        <input type="text" name="DeliveryAddressLine2" class="input" value="@(PurchaseOrder.DeliveryAddress != null ? PurchaseOrder.DeliveryAddress.Line2.GetValueOrDefault() : "")" placeholder="Ange ytterligare addressinformation" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressPostCode" class="label">Postnummer</label>
+        <input type="text" name="DeliveryAddressPostCode" class="input" value="@(PurchaseOrder.DeliveryAddress != null ? PurchaseOrder.DeliveryAddress.PostCode.GetValueOrDefault() : "")" placeholder="Ange ett postnummer" 
+            required data-error-required="Du måste ange ett postnummer!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressCity" class="label">Postort</label>
+        <input type="text" name="DeliveryAddressCity" class="input" value="@(PurchaseOrder.DeliveryAddress != null ? PurchaseOrder.DeliveryAddress.City.GetValueOrDefault() : "")" placeholder="Ange en postort (stad)" 
+            required data-error-required="Du måste ange en postort!" />
+
+        <div class="annytab-spacing-20"></div>
+
+        <label for="DeliveryAddressCountryCode" class="label">Land</label>
+        <select name="DeliveryAddressCountryCode" class="input">
+            <option value="SE" @(PurchaseOrder.DeliveryAddress != null && PurchaseOrder.DeliveryAddress.CountryCode is "SE" ? "selected" : "")>Sverige</option>
+            <option value="NO" @(PurchaseOrder.DeliveryAddress != null && PurchaseOrder.DeliveryAddress.CountryCode is "NO" ? "selected" : "")>Norge</option>
+            <option value="DK" @(PurchaseOrder.DeliveryAddress != null && PurchaseOrder.DeliveryAddress.CountryCode is "DK" ? "selected" : "")>Danmark</option>
+        </select>
+
+    </div>
+
+    @* Products *@
+    <div id="TabProducts" class="form-tab" style="display:none;">
+
+        <p>Här kan redigera orderraderna för en inköpsorder.</p>
+
+        <div class="annytab-spacing-20"></div>
+
+        @* Placeholder for order items *@
+        <div class="order-items">
+            <div class="row">
+                <div class="header">Artikelnummer</div>
+                <div class="header">Benämning</div>
+                <div class="header">Antal</div>
+                <div class="header">Enhetspris</div>
+                <div class="header-button"><i class="fa-solid fa-x"></i></div>
+            </div>
+        @if(PurchaseOrder.OrderItems != null) {
+            @foreach(OrderItemModel item in PurchaseOrder.OrderItems) {
+            <div class="row">
+                <input type="text" name="OrderItemProductCode" class="input" placeholder="Artikelnummer" value="@item.ProductCode.GetValueOrDefault()" readonly />
+                <input type="text" name="OrderItemProductName" class="input" placeholder="Benämning" value="@item.ProductName.GetValueOrDefault()" readonly/>
+                <input type="number" name="OrderItemQuantity" class="input" placeholder="Antal" value="@item.Quantity.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" step="any" />
+                <input type="number" name="OrderItemUnitPrice" class="input" placeholder="Inköpspris" value="@item.UnitPrice.GetValueOrDefault(0M).ToString(CultureInfo.InvariantCulture)" step="any" />
+                <button onclick="removeProductItemRow(event);" class="remove" title="Radera rad"><i class="fa-solid fa-x"></i></button>
+            </div>
+            }
+        }
+        </div>
+
+    </div>
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="submit" class="button btn-disablable" value="Spara" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/admin/inkopsorder'" disabled />
+    </div>
+
+</form>

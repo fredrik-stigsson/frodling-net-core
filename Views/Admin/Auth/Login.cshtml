@@ -1,0 +1,40 @@
+﻿@{
+    // Set the layout for the page
+    Layout = "/Views/Shared/_AdminLayout.cshtml";
+}
+
+@* Title *@
+<h1>@ViewBag.Title</h1>
+
+<div class="annytab-spacing-20"></div>
+
+@* Body *@
+<p>Här kan ni logga in.</p>
+
+<div class="annytab-spacing-20"></div>
+
+@*Input form*@
+<form id="inputForm" action="/admin/auth/login" method="post" enctype="multipart/form-data">
+
+    @*Hidden data*@
+    @Html.AntiForgeryToken()
+
+    <label for="email" class="label">Din e-post</label>
+    <input type="email" name="email" class="input" value="" placeholder="Ange din e-post"
+        required autofocus data-error-required="Du måste ange en e-postadress!" />
+    
+    <div class="annytab-spacing-20"></div>
+
+    <label for="password" class="label">Lösenord</label>
+    <input type="password" name="password" class="input" value="" placeholder="Ange ditt lösenord"
+        required data-error-required="Du måste ange ett lösenord!" />
+
+    <div class="annytab-spacing-40"></div>
+
+    @*Buttons*@
+    <div>
+        <input type="button" class="button btn-disablable" onclick="submitForm('/admin/auth/login')" value="Logga in" disabled />
+        <input type="button" class="button btn-disablable" value="Avbryt" onclick="location.href='/'" disabled />
+    </div>
+
+</form>
